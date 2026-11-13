@@ -1,0 +1,31 @@
+:root {
+  --red: #EC1C24;
+  --red-dark: #C81017;
+  --white: #FFFFFF;
+  --mist: #F4F7F5;
+  --g900: #0E2A1D;
+  --g600: #2B7A4B;
+  --g300: #A3DBAB;
+  --g100: #E6F4E9;
+  --ink: #0E2A1D;
+  --muted: #415A4D;
+  --hair: rgba(14, 42, 29, 0.18);
+  --err: #C81017;
+  --err-bg: #FCE8E6;
+
+  --wrap: 1240px;
+  --pad: clamp(1.125rem, 3.6vw, 3rem);
+  --hh: 4.75rem;
+
+  --logo: url("/assets/hacettepe-logo-en.svg");
+  --logo-white: url("/assets/hacettepe-logo-en-white.svg");
+
+  --display: "Space Grotesk", "Schibsted Grotesk", system-ui, -apple-system, sans-serif;
+  --sans: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --hh: 4.25rem;
+  }
+}

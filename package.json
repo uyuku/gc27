@@ -1,0 +1,20 @@
+{
+  "name": "gc27-conference-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GC27 Conference website (Vite frontend + Node/SQLite backend)",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "start": "node server.mjs",
+    "test": "vite build && node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8"
+  }
+}

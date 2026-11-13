@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-60 -60 120 120" width="240" height="240" color="#A3DBAB" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8,-45.3 A46,46 0 0 1 43.2,15.7 M35.2,29.6 A46,46 0 0 1 -35.2,29.6 M-43.2,15.7 A46,46 0 0 1 -8,-45.3"/><path d="M52.2,8.4 L43.2,15.7 L41,4.2 M-33.4,41.2 L-35.2,29.6 L-24.2,33.4 M-18.9,-49.5 L-8,-45.3 L-16.8,-37.7"/><path d="M0,14 C-12,8 -10,-8 0,-16 C10,-8 12,8 0,14Z M0,14 V-10"/>
+</svg>
