@@ -20,8 +20,8 @@
   block-size: 100%;
   object-fit: cover;
   object-position: 62% 66%;
-  opacity: 0.66;
-  filter: saturate(1.06) contrast(1.04);
+  opacity: 0.72;
+  filter: saturate(1.08) contrast(1.04);
 }
 
 .hero__shade {
@@ -29,8 +29,8 @@
   inset: 0;
   z-index: -2;
   background:
-    linear-gradient(180deg, rgba(14, 42, 29, 0.44) 0%, rgba(14, 42, 29, 0.14) 48%, rgba(14, 42, 29, 0.68) 100%),
-    linear-gradient(96deg, rgba(14, 42, 29, 0.93) 10%, rgba(14, 42, 29, 0.76) 46%, rgba(14, 42, 29, 0.30) 84%, rgba(14, 42, 29, 0.18) 100%);
+    linear-gradient(180deg, rgba(14, 42, 29, 0.42) 0%, rgba(14, 42, 29, 0.12) 48%, rgba(14, 42, 29, 0.64) 100%),
+    linear-gradient(96deg, rgba(14, 42, 29, 0.91) 10%, rgba(14, 42, 29, 0.72) 46%, rgba(14, 42, 29, 0.24) 84%, rgba(14, 42, 29, 0.14) 100%);
 }
 
 .topo {
@@ -39,7 +39,7 @@
   z-index: -1;
   inline-size: 100%;
   block-size: 100%;
-  opacity: 0.28;
+  opacity: 0.34;
   pointer-events: none;
 }
 
@@ -85,6 +85,6 @@ h1 em {
   }
   .hero__photo {
     object-position: 58% 60%;
-    opacity: 0.56;
+    opacity: 0.62;
   }
 }

@@ -1,3 +1,9 @@
+@property --angle-1 {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: -75deg;
+}
+
 @property --angle-2 {
   syntax: "<angle>";
   inherits: false;
@@ -5,16 +11,18 @@
 }
 
 :root {
+  color-scheme: light dark;
+
   --red: #EC1C24;
   --red-dark: #B91017;
   --white: #FFFFFF;
-  --mist: #F4F7F5;
+  --mist: #E9F3EC;
   --g900: #0E2A1D;
-  --g600: #2B7A4B;
+  --g600: #246F43;
   --g300: #A3DBAB;
   --g100: #E6F4E9;
-  --ink: #0E2A1D;
-  --muted: #3F574A;
+  --ink: #0C261A;
+  --muted: #2F4B3D;
   --hair: rgba(14, 42, 29, 0.14);
   --err: #B91017;
   --err-bg: #FCE8E6;
@@ -22,31 +30,73 @@
   --in-oklab: ;
   --in-oklch: ;
 
-  --glass-light-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(244, 247, 245, 0.56));
-  --glass-light-border: rgba(255, 255, 255, 0.72);
-  --glass-light-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
-    inset 0 -1px 1px rgba(14, 42, 29, 0.05),
-    inset 0 0 24px rgba(255, 255, 255, 0.36),
-    0 18px 42px rgba(14, 42, 29, 0.08);
-
-  --glass-dark-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
-  --glass-dark-border: rgba(255, 255, 255, 0.22);
+  /* Clear refractive Liquid Glass surfaces (Light canvas) */
+  --glass-surface: rgba(255, 255, 255, 0.26);
+  --glass-surface-strong: rgba(255, 255, 255, 0.38);
+  --glass-dock-bg: rgba(246, 252, 248, 0.80);
+  --glass-dark-surface: rgba(11, 38, 25, 0.80);
+  --glass-dialog-bg: rgba(246, 251, 248, 0.74);
+  --glass-well: rgba(255, 255, 255, 0.42);
+  --glass-conic-rim: conic-gradient(
+    from var(--angle-1) at 50% 50%,
+    rgba(255, 255, 255, 0.92),
+    rgba(255, 255, 255, 0.14) 12% 38%,
+    rgba(255, 255, 255, 0.78) 50%,
+    rgba(255, 255, 255, 0.12) 62% 88%,
+    rgba(255, 255, 255, 0.92)
+  );
+  --glass-volume-shadow:
+    inset 2px -2px 1px -1px rgba(255, 255, 255, 0.85),
+    inset -2px 2px 1px -1px rgba(255, 255, 255, 0.75),
+    inset 6px -6px 1px -6px rgba(255, 255, 255, 0.46),
+    inset -6px 6px 1px -6px rgba(255, 255, 255, 0.46),
+    inset 0 0 22px rgba(255, 255, 255, 0.2),
+    inset 0 6px 32px rgba(14, 42, 29, 0.06),
+    0 18px 44px rgba(10, 32, 22, 0.14);
   --glass-dark-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
-    inset 0 0 18px rgba(255, 255, 255, 0.06),
-    0 12px 30px rgba(4, 18, 11, 0.26);
+    inset 2px -2px 1px -1px rgba(255, 255, 255, 0.42),
+    inset -2px 2px 1px -1px rgba(255, 255, 255, 0.34),
+    inset 6px -6px 1px -6px rgba(255, 255, 255, 0.22),
+    inset -6px 6px 1px -6px rgba(255, 255, 255, 0.22),
+    inset 0 0 26px rgba(255, 255, 255, 0.06),
+    0 22px 48px rgba(3, 14, 9, 0.38);
 
   --wrap: 1240px;
   --pad: clamp(1.125rem, 3.6vw, 3rem);
-  --hh: 4.75rem;
+  --hh: 4.5rem;
 
   --logo: url("/assets/hacettepe-logo-en.svg");
   --logo-white: url("/assets/hacettepe-logo-en-white.svg");
+  --nav-logo: var(--logo);
 
   --serif: "Newsreader", "STIX Two Text", Georgia, "Times New Roman", serif;
   --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #F1F8F3;
+    --muted: #B6D3BF;
+    --g600: #6CD093;
+    --hair: rgba(255, 255, 255, 0.14);
+    --err: #FF8E92;
+    --err-bg: rgba(185, 16, 23, 0.28);
+
+    --glass-surface: rgba(255, 255, 255, 0.075);
+    --glass-surface-strong: rgba(255, 255, 255, 0.12);
+    --glass-dock-bg: rgba(8, 28, 19, 0.56);
+    --glass-dark-surface: rgba(20, 72, 46, 0.58);
+    --glass-dialog-bg: rgba(9, 28, 19, 0.74);
+    --glass-well: rgba(255, 255, 255, 0.085);
+    --glass-volume-shadow:
+      inset 2px -2px 1px -1px rgba(255, 255, 255, 0.44),
+      inset -2px 2px 1px -1px rgba(255, 255, 255, 0.34),
+      inset 6px -6px 1px -6px rgba(255, 255, 255, 0.22),
+      inset -6px 6px 1px -6px rgba(255, 255, 255, 0.22),
+      inset 0 0 24px rgba(163, 219, 171, 0.08),
+      0 22px 48px rgba(2, 10, 6, 0.46);
+    --nav-logo: var(--logo-white);
+  }
 }
 
 @supports (linear-gradient(in oklab, white, black)) {

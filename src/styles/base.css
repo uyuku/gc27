@@ -4,14 +4,14 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--hh) + 0.75rem);
+  scroll-padding-top: calc(var(--hh) + 1.5rem);
 }
 
 body {
   margin: 0;
   font-family: var(--sans);
   color: var(--ink);
-  background: var(--white);
+  background: var(--g900);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -127,7 +127,7 @@ section {
   block-size: 0.45rem;
   border-radius: 50%;
   background: var(--g600);
-  opacity: 0.75;
+  opacity: 0.82;
 }
 
 h2 {
@@ -145,8 +145,14 @@ h2 {
   max-inline-size: 56ch;
 }
 
-/* Liquid Glass Pill Buttons with specular rim + diagonal gloss sweep */
+/* =========================================================================
+   FreeFrontend Liquid Glass Action Pill (.btn)
+   - SVG edge displacement lens (#gc-liquid-pill)
+   - Dual-angle Houdini @property conic refractive rim (::after mask exclude)
+   - Opposing 6-layer specular inset caustics + pointer glow (::before)
+   ========================================================================= */
 .btn {
+  --border-width: 1.5px;
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -154,7 +160,7 @@ h2 {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.45rem;
+  padding: 0.78rem 1.5rem;
   min-block-size: 2.85rem;
   border-radius: 999px;
   font: inherit;
@@ -162,53 +168,95 @@ h2 {
   font-size: 0.95rem;
   line-height: 1.2;
   text-decoration: none;
-  border: 1px solid transparent;
+  border: 0;
   cursor: pointer;
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: url(#gc-liquid-pill) saturate(1.65) brightness(1.04);
+  backdrop-filter: url(#gc-liquid-pill) saturate(1.65) brightness(1.04);
   transition:
-    transform 0.25s cubic-bezier(0.25, 1, 0.5, 1),
-    box-shadow 0.25s cubic-bezier(0.25, 1, 0.5, 1),
-    background 0.25s ease,
-    border-color 0.25s ease;
+    transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),
+    box-shadow 0.35s cubic-bezier(0.25, 1, 0.5, 1),
+    background 0.3s ease,
+    --angle-1 0.45s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-.btn::after {
+.btn > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Layer 1: Diagonal + cursor-tracking optical refraction sheen */
+.btn::before {
   content: "";
   position: absolute;
-  inset: 1px;
-  border-radius: 999px;
+  inset: 0;
+  border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(
-    var(--angle-2),
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.36) 44% 52%,
-    rgba(255, 255, 255, 0) 58%
-  );
-  background-size: 210% 210%;
-  background-position: 0% 50%;
+  z-index: 1;
+  background:
+    radial-gradient(120px circle at var(--mx, 25%) var(--my, 20%), rgba(255, 255, 255, 0.34), transparent 68%),
+    linear-gradient(
+      var(--angle-2),
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.44) 44% 52%,
+      rgba(255, 255, 255, 0) 58%
+    );
+  background-size: 100% 100%, 210% 210%;
+  background-position: 0 0, 0% 50%;
   background-repeat: no-repeat;
   mix-blend-mode: screen;
   transition:
-    background-position 0.45s cubic-bezier(0.25, 1, 0.5, 1),
-    --angle-2 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+    background-position 0.48s cubic-bezier(0.25, 1, 0.5, 1),
+    --angle-2 0.48s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Layer 2: Petr Knoll conic-gradient carved glass perimeter bezel */
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--border-width);
+  pointer-events: none;
+  z-index: 2;
+  background:
+    conic-gradient(
+      from var(--angle-1) at 50% 50%,
+      rgba(255, 255, 255, 0.85),
+      rgba(255, 255, 255, 0.12) 10% 40%,
+      rgba(255, 255, 255, 0.72) 50%,
+      rgba(255, 255, 255, 0.12) 60% 90%,
+      rgba(255, 255, 255, 0.85)
+    );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: --angle-1 0.45s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .btn:hover:not(:disabled) {
-  transform: translateY(-1px);
+  transform: translateY(-2px) scale(0.99);
+}
+
+.btn:hover:not(:disabled)::before {
+  background-position: 0 0, 32% 50%;
 }
 
 .btn:hover:not(:disabled)::after {
-  background-position: 35% 50%;
+  --angle-1: -125deg;
 }
 
 .btn:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.97);
+}
+
+.btn:active:not(:disabled)::before {
+  background-position: 0 0, 56% 20%;
+  --angle-2: -15deg;
 }
 
 .btn:active:not(:disabled)::after {
-  background-position: 60% 25%;
-  --angle-2: -15deg;
+  --angle-1: -75deg;
 }
 
 .btn:disabled {
@@ -217,105 +265,99 @@ h2 {
 }
 
 .btn--red {
-  background: linear-gradient(155deg var(--in-oklab), rgba(218, 24, 31, 0.94), rgba(176, 14, 20, 0.96));
-  border-color: rgba(255, 255, 255, 0.32);
+  background: linear-gradient(155deg var(--in-oklab), rgba(214, 24, 32, 0.84), rgba(164, 10, 18, 0.92));
   color: var(--white);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.56),
-    inset 0 -1px 1px rgba(90, 0, 5, 0.25),
-    0 10px 26px rgba(176, 14, 20, 0.28);
-}
-
-.btn--red:hover:not(:disabled) {
-  background: linear-gradient(155deg var(--in-oklab), rgba(226, 30, 38, 0.96), rgba(164, 10, 16, 0.98));
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.65),
-    inset 0 -1px 1px rgba(90, 0, 5, 0.25),
-    0 14px 30px rgba(176, 14, 20, 0.34);
+    inset 2px -2px 1px -1px rgba(255, 255, 255, 0.64),
+    inset -2px 2px 1px -1px rgba(255, 255, 255, 0.45),
+    inset 0 -3px 10px rgba(90, 0, 5, 0.24),
+    0 10px 26px rgba(154, 10, 16, 0.28);
 }
 
 .btn--line {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
-  border-color: rgba(255, 255, 255, 0.44);
+  background: linear-gradient(-75deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06));
   color: var(--white);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
-    0 8px 24px rgba(4, 18, 11, 0.24);
-}
-
-.btn--line:hover:not(:disabled) {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.12));
-  border-color: rgba(255, 255, 255, 0.68);
+    inset 2px -2px 1px -1px rgba(255, 255, 255, 0.72),
+    inset -2px 2px 1px -1px rgba(255, 255, 255, 0.52),
+    inset 0 0 14px rgba(255, 255, 255, 0.14),
+    0 10px 26px rgba(4, 18, 11, 0.26);
 }
 
 .btn--ink {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(244, 247, 245, 0.56));
-  border-color: rgba(14, 42, 29, 0.16);
+  background: rgba(255, 255, 255, 0.58);
   color: var(--ink);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 rgba(14, 42, 29, 0.05),
-    0 6px 16px rgba(14, 42, 29, 0.07);
+    inset 1.5px -1.5px 1px -0.5px rgba(255, 255, 255, 0.90),
+    inset -1.5px 1.5px 1px -0.5px rgba(255, 255, 255, 0.76),
+    inset 0 0 10px rgba(255, 255, 255, 0.22),
+    0 6px 16px rgba(14, 42, 29, 0.10);
 }
 
-.btn--ink:hover:not(:disabled) {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(230, 244, 233, 0.76));
-  border-color: rgba(14, 42, 29, 0.26);
+@media (prefers-color-scheme: dark) {
+  .btn--ink {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--ink);
+    box-shadow:
+      inset 1.5px -1.5px 1px -0.5px rgba(255, 255, 255, 0.42),
+      inset -1.5px 1.5px 1px -0.5px rgba(255, 255, 255, 0.28),
+      0 8px 20px rgba(0, 0, 0, 0.28);
+  }
+}
+
+.btn--ink::after {
+  background:
+    conic-gradient(
+      from var(--angle-1) at 50% 50%,
+      rgba(255, 255, 255, 0.88),
+      rgba(14, 42, 29, 0.16) 14% 38%,
+      rgba(255, 255, 255, 0.78) 50%,
+      rgba(14, 42, 29, 0.14) 62% 88%,
+      rgba(255, 255, 255, 0.88)
+    );
 }
 
 .btn--solid-ink {
-  background: linear-gradient(155deg var(--in-oklab), rgba(14, 42, 29, 0.94), rgba(28, 72, 52, 0.94));
-  border-color: rgba(255, 255, 255, 0.24);
+  background: linear-gradient(155deg var(--in-oklab), rgba(14, 48, 32, 0.88), rgba(9, 28, 19, 0.94));
   color: var(--white);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.36),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.26),
-    0 10px 24px rgba(14, 42, 29, 0.2);
-}
-
-.btn--solid-ink:hover:not(:disabled) {
-  background: linear-gradient(155deg var(--in-oklab), rgba(20, 56, 39, 0.96), rgba(35, 86, 62, 0.96));
+    inset 2px -2px 1px -1px rgba(255, 255, 255, 0.42),
+    inset -2px 2px 1px -1px rgba(255, 255, 255, 0.3),
+    0 10px 24px rgba(9, 28, 19, 0.24);
 }
 
 .btn--sm {
-  padding: 0.54rem 1.15rem;
+  padding: 0.56rem 1.15rem;
   min-block-size: 2.38rem;
   font-size: 0.875rem;
-  white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .rise {
-    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-  .rise:nth-child(2) {
-    animation-delay: 0.07s;
-  }
-  .rise:nth-child(3) {
-    animation-delay: 0.14s;
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
 }
 
 @media (forced-colors: active) {
   .btn,
+  .site__in,
+  .portal-card,
   .dates li,
   .notice-col,
-  .portal-card,
-  .track-row,
+  .tlist,
   dialog.dlg {
-    border: 1px solid ButtonText;
+    forced-color-adjust: auto;
+    border: 1px solid CanvasText;
     backdrop-filter: none;
-    box-shadow: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .btn:hover:not(:disabled) {
+    transform: none;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }

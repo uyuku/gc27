@@ -161,26 +161,27 @@ export function initDatesArtwork() {
   svg.textContent = '';
 
   addHexLattice(svg, {
-    cx: 1240,
+    cx: 1220,
     cy: 210,
     radius: 64,
     cols: 4,
     rows: 2,
-    stroke: '#2B7A4B',
-    opacity: 0.16,
+    stroke: 'currentColor',
+    opacity: 0.28,
     rotate: 8,
   });
 
   addContourRings(svg, {
-    rings: 4,
-    cx: 220,
-    cy: 340,
+    rings: 5,
+    cx: 240,
+    cy: 330,
     baseR: 180,
-    stepR: 110,
+    stepR: 108,
     squeeze: 0.58,
-    stroke: '#2B7A4B',
-    baseOpacity: 0.13,
-    stepOpacity: 0.02,
+    stroke: 'currentColor',
+    baseOpacity: 0.26,
+    stepOpacity: 0.03,
+    strokeWidth: 1.25,
     wobble1: 0.09,
     wobble2: 0.04,
   });
@@ -188,7 +189,7 @@ export function initDatesArtwork() {
 
 /**
  * Tracks section backdrop: crystalline hexagonal trace + orbital contours glowing softly
- * behind dark frosted glass track pills.
+ * behind clear Liquid Glass track pills.
  */
 export function initTracksArtwork() {
   const svg = document.getElementById('tracksContours');
@@ -197,26 +198,27 @@ export function initTracksArtwork() {
 
   addContourRings(svg, {
     rings: 6,
-    cx: 190,
+    cx: 210,
     cy: 430,
     baseR: 240,
-    stepR: 130,
+    stepR: 125,
     squeeze: 0.62,
-    stroke: '#A3DBAB',
-    baseOpacity: 0.14,
-    stepOpacity: 0.016,
+    stroke: 'currentColor',
+    baseOpacity: 0.26,
+    stepOpacity: 0.025,
+    strokeWidth: 1.25,
     wobble1: 0.09,
     wobble2: 0.04,
   });
 
   addHexLattice(svg, {
-    cx: 1180,
+    cx: 1120,
     cy: 430,
     radius: 72,
     cols: 3,
     rows: 3,
-    stroke: '#A3DBAB',
-    opacity: 0.14,
+    stroke: 'currentColor',
+    opacity: 0.28,
     rotate: 16,
   });
 
@@ -225,15 +227,50 @@ export function initTracksArtwork() {
     cy: 430,
     rx: 170,
     ry: 56,
-    stroke: '#A3DBAB',
-    opacity: 0.14,
+    stroke: 'currentColor',
+    opacity: 0.25,
     angles: [-12, 48, 108],
   });
 }
 
 /**
+ * Speakers section backdrop: subtle molecular orbital arcs and contour waves behind
+ * keynote announcement glass panes.
+ */
+export function initSpeakersArtwork() {
+  const svg = document.getElementById('speakersArt');
+  if (!svg) return;
+  svg.textContent = '';
+
+  addContourRings(svg, {
+    rings: 5,
+    cx: 1180,
+    cy: 260,
+    baseR: 190,
+    stepR: 112,
+    squeeze: 0.60,
+    stroke: 'currentColor',
+    baseOpacity: 0.24,
+    stepOpacity: 0.028,
+    strokeWidth: 1.2,
+    wobble1: 0.08,
+    wobble2: 0.035,
+  });
+
+  addHarmonicOrbitals(svg, {
+    cx: 310,
+    cy: 290,
+    rx: 165,
+    ry: 58,
+    stroke: 'currentColor',
+    opacity: 0.24,
+    angles: [14, 74, 134],
+  });
+}
+
+/**
  * Registration section backdrop: layered pine contour rings + delicate polymer bond trace
- * behind the frosted white Conference Portal Liquid Glass card.
+ * behind the frosted Conference Portal Liquid Glass card.
  */
 export function initRegArtwork() {
   const svg = document.getElementById('regContours');
@@ -242,26 +279,27 @@ export function initRegArtwork() {
 
   addContourRings(svg, {
     rings: 6,
-    cx: 1260,
+    cx: 1220,
     cy: 340,
     baseR: 210,
-    stepR: 118,
+    stepR: 116,
     squeeze: 0.62,
-    stroke: '#0E2A1D',
-    baseOpacity: 0.12,
-    stepOpacity: 0.014,
+    stroke: 'currentColor',
+    baseOpacity: 0.28,
+    stepOpacity: 0.028,
+    strokeWidth: 1.25,
     wobble1: 0.08,
     wobble2: 0.035,
   });
 
   addHexLattice(svg, {
-    cx: 1080,
+    cx: 1050,
     cy: 290,
     radius: 62,
     cols: 3,
     rows: 2,
-    stroke: '#0E2A1D',
-    opacity: 0.11,
+    stroke: 'currentColor',
+    opacity: 0.26,
     rotate: -14,
   });
 }

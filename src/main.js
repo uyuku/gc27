@@ -19,8 +19,10 @@ import {
   initHeroArtwork,
   initDatesArtwork,
   initTracksArtwork,
+  initSpeakersArtwork,
   initRegArtwork,
 } from './lib/artwork.js';
+import { initLiquidGlassPointer } from './lib/glass.js';
 import { initMobileNav, initActiveNavIndicator } from './lib/nav.js';
 import { initPostInteractionValidation } from './lib/validation.js';
 import { initPortalController } from './controllers/portalController.js';
@@ -44,8 +46,10 @@ root.innerHTML = [
 initHeroArtwork();
 initDatesArtwork();
 initTracksArtwork();
+initSpeakersArtwork();
 initRegArtwork();
 initMobileNav();
 initActiveNavIndicator();
 initPostInteractionValidation();
+initLiquidGlassPointer();
 initPortalController();
