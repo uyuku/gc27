@@ -112,12 +112,11 @@ export function AuthDialog() {
         <div class="portal-item__top">
           <div class="portal-user-head">
             <strong id="portalDlgName">Participant</strong>
-            <span class="portal-badge" id="portalEmailBadge">Email Unverified</span>
-            <span class="portal-badge" id="portalHacettepeBadge" hidden></span>
           </div>
           <button type="button" class="btn btn--ink btn--sm" id="portalSignOutBtn">Sign Out</button>
         </div>
         <p id="portalDlgMeta"></p>
+        <p class="portal-verify-line" id="portalVerifyLine" hidden></p>
       </div>
 
       <div class="verify-card" id="emailVerifyCard" hidden>
@@ -125,7 +124,7 @@ export function AuthDialog() {
           <strong id="verifyCardTitle">Verify Your Email Address</strong>
           <button type="button" class="btn btn--ink btn--sm" id="verifySendBtn">Resend Code</button>
         </div>
-        <p class="verify-card__desc" id="verifyCardDesc">Enter the 6-digit verification code sent to your email address to enable abstract submissions and security settings.</p>
+        <p class="verify-card__desc" id="verifyCardDesc">Enter the 6-digit verification code sent to your email address to verify your account and enable abstract submissions.</p>
         <p class="verify-preview" id="verifyDevPreview" hidden></p>
         <form id="verifyForm" class="verify-row" action="/api/auth/verify-email/confirm" method="post">
           <input type="text" id="verify-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" aria-label="6-digit email verification code" required data-error="verify-code-err">
@@ -133,17 +132,6 @@ export function AuthDialog() {
         </form>
         <div class="error-msg" id="verify-code-err">Enter a 6-digit numeric code.</div>
         <p class="form-status" id="verifyStatus" role="status"></p>
-      </div>
-
-      <div class="security-panel" id="portalSecurityBox" hidden>
-        <label class="switch-row" for="toggle2faCheckbox">
-          <input type="checkbox" id="toggle2faCheckbox">
-          <span>
-            <span class="switch-row__title">Require 6-digit email code (2FA) on sign-in</span>
-            <span class="hint">When enabled, signing in sends a one-time 6-digit code to your verified email address.</span>
-          </span>
-        </label>
-        <p class="form-status" id="twoFactorStatus" role="status"></p>
       </div>
 
       <form id="registrationForm" class="form-stack form-stack--compact" action="/api/registration" method="post">

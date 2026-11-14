@@ -20,7 +20,7 @@
   block-size: 100%;
   object-fit: cover;
   object-position: 62% 66%;
-  opacity: 0.68;
+  opacity: 0.66;
   filter: saturate(1.06) contrast(1.04);
 }
 
@@ -29,8 +29,8 @@
   inset: 0;
   z-index: -2;
   background:
-    linear-gradient(180deg, rgba(14, 42, 29, 0.42) 0%, rgba(14, 42, 29, 0.12) 48%, rgba(14, 42, 29, 0.65) 100%),
-    linear-gradient(96deg, rgba(14, 42, 29, 0.92) 10%, rgba(14, 42, 29, 0.76) 46%, rgba(14, 42, 29, 0.30) 84%, rgba(14, 42, 29, 0.18) 100%);
+    linear-gradient(180deg, rgba(14, 42, 29, 0.44) 0%, rgba(14, 42, 29, 0.14) 48%, rgba(14, 42, 29, 0.68) 100%),
+    linear-gradient(96deg, rgba(14, 42, 29, 0.93) 10%, rgba(14, 42, 29, 0.76) 46%, rgba(14, 42, 29, 0.30) 84%, rgba(14, 42, 29, 0.18) 100%);
 }
 
 .topo {
@@ -39,18 +39,18 @@
   z-index: -1;
   inline-size: 100%;
   block-size: 100%;
-  opacity: 0.22;
+  opacity: 0.28;
   pointer-events: none;
 }
 
 .hero__in {
-  padding-block: clamp(4rem, 9.5vw, 7.75rem);
+  padding-block: clamp(4.75rem, 10vw, 8.5rem);
 }
 
 .eyebrow {
   margin: 0;
   font-weight: 600;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--g300);
@@ -58,35 +58,24 @@
 
 h1 {
   margin: clamp(0.85rem, 2vw, 1.35rem) 0 0;
-  font-weight: 700;
-  font-size: clamp(2.35rem, 1.45rem + 4.1vw, 5.1rem);
-  line-height: 0.99;
-  letter-spacing: -0.035em;
-  max-inline-size: 12.5em;
+  font-weight: 500;
+  font-size: clamp(2.55rem, 1.45rem + 4.2vw, 5.2rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  max-inline-size: 12.2em;
 }
 
 h1 em {
-  font-style: normal;
+  font-style: italic;
   color: var(--g300);
-  font-weight: 500;
-}
-
-.hero__meta {
-  margin: clamp(1.25rem, 2.6vw, 1.85rem) 0 0;
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: clamp(1.06rem, 0.96rem + 0.52vw, 1.32rem);
-  line-height: 1.42;
-  letter-spacing: -0.01em;
-  color: rgba(255, 255, 255, 0.94);
-  max-inline-size: 46ch;
+  font-weight: 400;
 }
 
 .cta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.85rem;
-  margin-block-start: clamp(1.75rem, 3.6vw, 2.65rem);
+  gap: 0.9rem;
+  margin-block-start: clamp(2rem, 4vw, 3rem);
 }
 
 @media (max-width: 720px) {
@@ -96,6 +85,6 @@ h1 em {
   }
   .hero__photo {
     object-position: 58% 60%;
-    opacity: 0.58;
+    opacity: 0.56;
   }
 }

@@ -13,6 +13,9 @@ export function DatesSection() {
 
   return `
 <section class="sec dates-sec" id="dates" aria-labelledby="dates-h">
+  <div class="sec-topo-wrap" aria-hidden="true">
+    <svg class="sec-topo" id="datesArt" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice"></svg>
+  </div>
   <div class="wrap">
     <p class="kicker">Schedule &amp; deadlines</p>
     <h2 id="dates-h">Important dates</h2>

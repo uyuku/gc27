@@ -238,7 +238,7 @@ function formatUser(row) {
     isHacettepe: Boolean(row.is_hacettepe),
     hacettepeRole: row.hacettepe_role || '',
     emailVerified: Boolean(row.email_verified),
-    twoFactorEnabled: Boolean(row.two_factor_enabled),
+    twoFactorEnabled: true,
     createdAt: row.created_at,
   };
 }
@@ -251,7 +251,7 @@ export function createApp({ dbPath = resolve(ROOT_DIR, 'data/gc27.db'), enableRa
   const stmts = {
     insertUser: db.prepare(`
       INSERT INTO users (full_name, email, affiliation, password_hash, is_hacettepe, hacettepe_role, email_verified, two_factor_enabled)
-      VALUES (?, ?, ?, ?, ?, ?, 0, 0)
+      VALUES (?, ?, ?, ?, ?, ?, 0, 1)
     `),
     userByEmail: db.prepare(`
       SELECT id, full_name, email, affiliation, password_hash, is_hacettepe, hacettepe_role, email_verified, two_factor_enabled, created_at
@@ -543,14 +543,8 @@ export function createApp({ dbPath = resolve(ROOT_DIR, 'data/gc27.db'), enableRa
           }
 
           const user = formatUser(userRow);
-          if (user.twoFactorEnabled) {
-            const challenge = await issueLoginChallenge(user);
-            return jsonResponse(res, 200, challenge);
-          }
-
-          const session = createSession(user.id, req);
-          const auth = { tokenHash: '', csrfToken: session.csrfToken, user };
-          return jsonResponse(res, 200, formatPortalState(auth), { 'Set-Cookie': session.cookie });
+          const challenge = await issueLoginChallenge(user);
+          return jsonResponse(res, 200, challenge);
         }
 
         if (method === 'POST' && pathname === '/api/auth/login/2fa') {
@@ -592,15 +586,9 @@ export function createApp({ dbPath = resolve(ROOT_DIR, 'data/gc27.db'), enableRa
           if (!auth) return jsonResponse(res, 401, { error: 'Please sign in first.' });
           if (!verifyCsrf(req, auth)) return jsonResponse(res, 403, { error: 'Invalid session token.' });
 
-          const body = await readJsonBody(req);
-          const enabled = Boolean(body.enabled);
-          if (enabled && !auth.user.emailVerified) {
-            return jsonResponse(res, 400, { error: 'Verify your email address first before enabling 2-step sign-in verification.' });
-          }
-
-          stmts.setTwoFactorEnabled.run(enabled ? 1 : 0, auth.user.id);
-          auth.user = { ...auth.user, twoFactorEnabled: enabled };
-          return jsonResponse(res, 200, { twoFactorEnabled: enabled, portal: formatPortalState(auth) });
+          return jsonResponse(res, 400, {
+            error: 'Six-digit email verification (2FA) is mandatory for all GC27 accounts and cannot be disabled.',
+          });
         }
 
         if (method === 'POST' && pathname === '/api/auth/verify-email/send') {

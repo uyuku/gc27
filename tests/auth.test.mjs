@@ -63,16 +63,18 @@ test('GC27 auth, CSRF, registration, and abstract persistence', async () => {
     });
     assert.equal(blockedBeforeVerify.status, 403);
 
-    const blocked2faBeforeVerify = await fetch(`${base}/api/auth/2fa/toggle`, {
+    assert.equal(dataA.user.twoFactorEnabled, true);
+
+    const blocked2faToggleBeforeVerify = await fetch(`${base}/api/auth/2fa/toggle`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Cookie: cookieA,
         'X-CSRF-Token': dataA.csrfToken,
       },
-      body: JSON.stringify({ enabled: true }),
+      body: JSON.stringify({ enabled: false }),
     });
-    assert.equal(blocked2faBeforeVerify.status, 400);
+    assert.equal(blocked2faToggleBeforeVerify.status, 400);
 
     const blockedAbstractBeforeVerify = await fetch(`${base}/api/abstracts`, {
       method: 'POST',
@@ -243,14 +245,13 @@ test('GC27 auth, CSRF, registration, and abstract persistence', async () => {
     });
     assert.equal(extBlocked.status, 403);
 
-    // Enable 2FA on User B -> logout -> login requires 2FA challenge -> confirm code completes sign-in
-    const enable2faB = await fetch(`${base}/api/auth/2fa/toggle`, {
+    // Mandatory 2FA cannot be disabled; every login requires 6-digit email challenge
+    const disable2faAttempt = await fetch(`${base}/api/auth/2fa/toggle`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Cookie: cookieB, 'X-CSRF-Token': dataB.csrfToken },
-      body: JSON.stringify({ enabled: true }),
+      body: JSON.stringify({ enabled: false }),
     });
-    assert.equal(enable2faB.status, 200);
-    assert.equal((await enable2faB.json()).twoFactorEnabled, true);
+    assert.equal(disable2faAttempt.status, 400);
 
     await fetch(`${base}/api/auth/logout`, {
       method: 'POST',
@@ -286,15 +287,6 @@ test('GC27 auth, CSRF, registration, and abstract persistence', async () => {
     const login2faDone = await good2faB.json();
     assert.equal(login2faDone.authenticated, true);
     assert.equal(login2faDone.user.twoFactorEnabled, true);
-
-    // Disable 2FA back -> direct login without challenge works again
-    const disable2faB = await fetch(`${base}/api/auth/2fa/toggle`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Cookie: cookieB2, 'X-CSRF-Token': login2faDone.csrfToken },
-      body: JSON.stringify({ enabled: false }),
-    });
-    assert.equal(disable2faB.status, 200);
-    assert.equal((await disable2faB.json()).twoFactorEnabled, false);
 
     // Spoofed domain rejected; student Hacettepe subdomain accepted
     const spoofReg = await fetch(`${base}/api/auth/register`, {
@@ -349,13 +341,24 @@ test('GC27 auth, CSRF, registration, and abstract persistence', async () => {
     });
     assert.equal(badLogin.status, 401);
 
-    const goodLogin = await fetch(`${base}/api/auth/login`, {
+    const goodLoginStep1 = await fetch(`${base}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: 'zeynep@hacettepe.edu.tr', password: 'GreenChem2027!' }),
     });
-    assert.equal(goodLogin.status, 200);
-    const loginBody = await goodLogin.json();
+    assert.equal(goodLoginStep1.status, 200);
+    const goodChallenge = await goodLoginStep1.json();
+    assert.equal(goodChallenge.requires2FA, true);
+    assert.match(goodChallenge.devPreviewCode, /^\d{6}$/);
+
+    const goodLoginStep2 = await fetch(`${base}/api/auth/login/2fa`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ challengeToken: goodChallenge.challengeToken, code: goodChallenge.devPreviewCode }),
+    });
+    assert.equal(goodLoginStep2.status, 200);
+    const loginBody = await goodLoginStep2.json();
+    assert.equal(loginBody.authenticated, true);
     assert.equal(loginBody.abstracts.length, 1);
     assert.equal(loginBody.abstracts[0].title, 'Catalytic CO2 Conversion in Deep Eutectic Solvents');
   } finally {

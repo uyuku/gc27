@@ -6,15 +6,21 @@ import './styles/sections.css';
 import './styles/dialogs.css';
 
 import { Header } from './components/Header.js';
-import { Hero, initHeroContours } from './components/Hero.js';
+import { Hero } from './components/Hero.js';
 import { DatesSection } from './components/DatesSection.js';
-import { TracksSection, initTracksContours } from './components/TracksSection.js';
+import { TracksSection } from './components/TracksSection.js';
 import { SpeakersSection } from './components/SpeakersSection.js';
-import { RegistrationSection, initRegContours } from './components/RegistrationSection.js';
+import { RegistrationSection } from './components/RegistrationSection.js';
 import { Footer } from './components/Footer.js';
 import { AuthDialog } from './components/AuthDialog.js';
 import { AbstractDialog } from './components/AbstractDialog.js';
 
+import {
+  initHeroArtwork,
+  initDatesArtwork,
+  initTracksArtwork,
+  initRegArtwork,
+} from './lib/artwork.js';
 import { initMobileNav, initActiveNavIndicator } from './lib/nav.js';
 import { initPostInteractionValidation } from './lib/validation.js';
 import { initPortalController } from './controllers/portalController.js';
@@ -35,9 +41,10 @@ root.innerHTML = [
   AbstractDialog(),
 ].join('\n');
 
-initHeroContours();
-initTracksContours();
-initRegContours();
+initHeroArtwork();
+initDatesArtwork();
+initTracksArtwork();
+initRegArtwork();
 initMobileNav();
 initActiveNavIndicator();
 initPostInteractionValidation();

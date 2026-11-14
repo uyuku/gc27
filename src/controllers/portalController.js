@@ -120,14 +120,8 @@ export function initPortalController() {
     const user = state.user;
     const isHacettepe = Boolean(user?.isHacettepe);
     const verified = Boolean(user?.emailVerified);
-    const twoFactorEnabled = Boolean(user?.twoFactorEnabled);
 
     el('portalEmailState').textContent = verified ? 'Verified' : 'Pending verification';
-    el('portal2faState').textContent = twoFactorEnabled ? 'Enabled (email OTP)' : 'Off';
-
-    const emailBadge = el('portalEmailBadge');
-    emailBadge.textContent = verified ? 'Email Verified' : 'Email Unverified';
-    emailBadge.classList.toggle('portal-badge--on', verified);
 
     const summaryRow = el('portalHacettepeRow');
     const summaryVal = el('portalHacettepeState');
@@ -136,11 +130,15 @@ export function initPortalController() {
       summaryVal.textContent = verified ? 'Verified Member' : 'Pending verification';
     }
 
-    const dlgBadge = el('portalHacettepeBadge');
-    dlgBadge.hidden = !isHacettepe;
-    if (isHacettepe) {
-      dlgBadge.textContent = verified ? 'Hacettepe Verified' : 'Hacettepe · Unverified';
-      dlgBadge.classList.toggle('portal-badge--on', verified);
+    const verifyLine = el('portalVerifyLine');
+    if (verifyLine && user) {
+      const parts = [verified ? 'Email verified' : 'Email verification pending'];
+      if (isHacettepe) {
+        parts.push(verified ? 'Hacettepe member' : 'Hacettepe member (pending verification)');
+      }
+      parts.push('Email 2FA active');
+      verifyLine.textContent = parts.join(' · ');
+      verifyLine.hidden = false;
     }
 
     const verifyCard = el('emailVerifyCard');
@@ -151,7 +149,7 @@ export function initPortalController() {
         : 'Verify Your Email Address';
       el('verifyCardDesc').textContent = isHacettepe
         ? 'Enter the 6-digit verification code sent to your Hacettepe email to unlock abstract submissions and verified Hacettepe Member status.'
-        : 'Enter the 6-digit verification code sent to your email address to enable abstract submissions and optional sign-in 2FA.';
+        : 'Enter the 6-digit verification code sent to your email address to verify your account and enable abstract submissions.';
     }
 
     const previewEl = el('verifyDevPreview');
@@ -163,14 +161,6 @@ export function initPortalController() {
     } else {
       previewEl.hidden = true;
       sendBtn.textContent = 'Send Code';
-    }
-
-    const secBox = el('portalSecurityBox');
-    const toggle2fa = el('toggle2faCheckbox');
-    secBox.hidden = !verified;
-    if (toggle2fa) {
-      toggle2fa.checked = twoFactorEnabled;
-      toggle2fa.disabled = !verified;
     }
 
     const hacettepeOpt = el('hacettepeMemberOpt');
@@ -185,7 +175,7 @@ export function initPortalController() {
   function renderState() {
     const navAccount = el('navAccountBtn');
     const heroAuth = el('heroAuthBtn');
-    const badge = el('portalBadge');
+    const signedState = el('portalSignedState');
     const outView = el('portalLoggedOutView');
     const inView = el('portalLoggedInView');
 
@@ -196,8 +186,8 @@ export function initPortalController() {
       heroAuth.textContent = 'My Account';
       heroAuth.dataset.openAuth = 'portal';
 
-      badge.textContent = state.user.emailVerified ? 'Verified' : 'Unverified email';
-      badge.classList.toggle('portal-badge--on', state.user.emailVerified);
+      signedState.hidden = false;
+      signedState.textContent = state.user.emailVerified ? 'Verified' : 'Unverified email';
       outView.hidden = true;
       inView.hidden = false;
 
@@ -236,8 +226,7 @@ export function initPortalController() {
       heroAuth.textContent = 'Sign In / Register';
       heroAuth.dataset.openAuth = 'register';
 
-      badge.textContent = 'Not signed in';
-      badge.classList.remove('portal-badge--on');
+      signedState.hidden = true;
       outView.hidden = false;
       inView.hidden = true;
 
@@ -266,7 +255,6 @@ export function initPortalController() {
     setStatus('registerStatus');
     setStatus('regFormStatus');
     setStatus('verifyStatus');
-    setStatus('twoFactorStatus');
 
     if (state.authenticated) {
       tabs.hidden = true;
@@ -568,28 +556,6 @@ export function initPortalController() {
       setStatus('verifyStatus', err.message, true);
     } finally {
       btn.disabled = false;
-    }
-  });
-
-  el('toggle2faCheckbox').addEventListener('change', async (e) => {
-    const checkbox = e.currentTarget;
-    const desired = checkbox.checked;
-    checkbox.disabled = true;
-    setStatus('twoFactorStatus', desired ? 'Enabling sign-in 2FA...' : 'Disabling sign-in 2FA...');
-    try {
-      const res = await api.toggleTwoFactor(desired);
-      applyPortalPayload(res.portal);
-      setStatus(
-        'twoFactorStatus',
-        res.twoFactorEnabled
-          ? 'Sign-in email 2FA enabled.'
-          : 'Sign-in email 2FA disabled.',
-      );
-    } catch (err) {
-      checkbox.checked = !desired;
-      setStatus('twoFactorStatus', err.message, true);
-    } finally {
-      checkbox.disabled = !state.user?.emailVerified;
     }
   });
 

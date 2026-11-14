@@ -16,21 +16,10 @@ export function Footer() {
         <h3>Location</h3>
         <p>Hacettepe University<br>Beytepe Campus<br>06800 Ankara, Turkey</p>
       </div>
-      <div>
-        <h3>On this site</h3>
-        <ul>
-          <li><a href="#dates">Important Dates</a></li>
-          <li><a href="#tracks">Focus Tracks</a></li>
-          <li><a href="#speakers">Keynote Speakers</a></li>
-          <li><a href="#registration">Registration &amp; Account</a></li>
-          <li><a href="#top">Back to top ↑</a></li>
-        </ul>
-      </div>
     </div>
 
     <div class="foot__base">
-      <span><b>${escapeHtml(CONFERENCE_META.host)}</b> · ${escapeHtml(CONFERENCE_META.code)} · ${escapeHtml(CONFERENCE_META.datesLabel)}</span>
-      <span>Beytepe</span>
+      <span>Department of Chemistry · ${escapeHtml(CONFERENCE_META.host)} · ${escapeHtml(CONFERENCE_META.code)} · ${escapeHtml(CONFERENCE_META.datesLabel)}</span>
     </div>
   </div>
 </footer>`;

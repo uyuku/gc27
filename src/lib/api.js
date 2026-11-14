@@ -59,13 +59,6 @@ export class ApiClient {
     });
   }
 
-  toggleTwoFactor(enabled) {
-    return this.request('/api/auth/2fa/toggle', {
-      method: 'POST',
-      body: JSON.stringify({ enabled: Boolean(enabled) }),
-    });
-  }
-
   register({ fullName, affiliation, email, password }) {
     return this.request('/api/auth/register', {
       method: 'POST',
