@@ -1,9 +1,10 @@
 export function RegistrationSection() {
   return `
 <section class="sec reg" id="registration" aria-labelledby="reg-h">
-  <div class="sec-topo-wrap" aria-hidden="true">
-    <svg class="sec-topo" id="regContours" viewBox="0 0 1440 680" preserveAspectRatio="xMidYMid slice"></svg>
-  </div>
+  <picture class="sec-photo sec-photo--library" aria-hidden="true">
+    <source type="image/webp" srcset="/assets/photos/beytepe-library-960.webp 960w, /assets/photos/beytepe-library-1920.webp 1920w" sizes="100vw">
+    <img class="sec-photo__img" src="/assets/photos/beytepe-library-1920.jpg" srcset="/assets/photos/beytepe-library-960.jpg 960w, /assets/photos/beytepe-library-1920.jpg 1920w" sizes="100vw" alt="" width="1920" height="1079" decoding="async">
+  </picture>
   <div class="wrap reg__grid">
     <div>
       <p class="kicker">Registration</p>

@@ -1,17 +1,20 @@
 .hero {
   position: relative;
-  background: var(--g900);
+  background: transparent;
   color: var(--white);
-  overflow: clip;
+  overflow: visible;
   isolation: isolate;
 }
 
 .hero__media {
   position: absolute;
-  inset: 0;
+  inset: 0 0 -90px 0;
   z-index: -3;
+  background: #101412;
   overflow: hidden;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
 }
 
 .hero__photo {
@@ -19,32 +22,39 @@
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  object-position: 62% 66%;
-  opacity: 0.72;
-  filter: saturate(1.08) contrast(1.04);
+  object-position: 62% 58%;
+  opacity: 0.86;
+  filter: saturate(1.04) contrast(1.04);
 }
 
 .hero__shade {
   position: absolute;
-  inset: 0;
+  inset: 0 0 -90px 0;
   z-index: -2;
+  pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(14, 42, 29, 0.42) 0%, rgba(14, 42, 29, 0.12) 48%, rgba(14, 42, 29, 0.64) 100%),
-    linear-gradient(96deg, rgba(14, 42, 29, 0.91) 10%, rgba(14, 42, 29, 0.72) 46%, rgba(14, 42, 29, 0.24) 84%, rgba(14, 42, 29, 0.14) 100%);
+    linear-gradient(180deg, rgba(12, 15, 14, 0.56) 0%, rgba(12, 15, 14, 0.16) 44%, rgba(12, 15, 14, 0.36) 100%),
+    linear-gradient(96deg, rgba(12, 15, 14, 0.84) 8%, rgba(12, 15, 14, 0.62) 44%, rgba(12, 15, 14, 0.22) 82%, rgba(12, 15, 14, 0.10) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
 }
 
 .topo {
   position: absolute;
-  inset: 0;
+  inset: 0 0 -90px 0;
   z-index: -1;
   inline-size: 100%;
-  block-size: 100%;
-  opacity: 0.34;
+  block-size: calc(100% + 90px);
+  opacity: 0.24;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
 }
 
 .hero__in {
-  padding-block: clamp(4.75rem, 10vw, 8.5rem);
+  position: relative;
+  z-index: 2;
+  padding-block: clamp(7.4rem, 11.5vw, 10rem) clamp(8.2rem, 11.5vw, 10.8rem);
 }
 
 .eyebrow {
@@ -53,11 +63,12 @@
   font-size: 0.82rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--g300);
+  color: rgba(255, 255, 255, 0.80);
 }
 
 h1 {
   margin: clamp(0.85rem, 2vw, 1.35rem) 0 0;
+  font-family: var(--serif);
   font-weight: 500;
   font-size: clamp(2.55rem, 1.45rem + 4.2vw, 5.2rem);
   line-height: 1.02;
@@ -67,24 +78,28 @@ h1 {
 
 h1 em {
   font-style: italic;
-  color: var(--g300);
+  color: rgba(235, 241, 237, 0.90);
   font-weight: 400;
 }
 
 .cta {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.9rem;
   margin-block-start: clamp(2rem, 4vw, 3rem);
 }
 
 @media (max-width: 720px) {
+  .hero__in {
+    padding-block: clamp(6.6rem, 14vw, 8rem) clamp(4.8rem, 10vw, 6.2rem);
+  }
   .cta .btn {
     flex: 1 1 100%;
     justify-content: space-between;
   }
   .hero__photo {
-    object-position: 58% 60%;
-    opacity: 0.62;
+    object-position: 58% 58%;
+    opacity: 0.72;
   }
 }

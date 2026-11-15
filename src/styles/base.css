@@ -1,119 +1,71 @@
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--hh) + 1.5rem);
+  scroll-padding-top: 96px;
 }
 
 body {
   margin: 0;
-  font-family: var(--sans);
+  background: var(--bg-canvas);
   color: var(--ink);
-  background: var(--g900);
-  line-height: 1.55;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.58;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  transition: background 0.35s cubic-bezier(0.3, 0, 0.5, 1), color 0.35s ease;
 }
 
-.wrap {
-  max-inline-size: var(--wrap);
-  margin-inline: auto;
-  padding-inline: var(--pad);
+img,
+svg {
+  max-width: 100%;
 }
 
-.serif, h1, h2, h3 {
-  font-family: var(--serif);
-  font-optical-sizing: auto;
-}
-
-.tabular {
-  font-variant-numeric: lining-nums tabular-nums;
-}
-
-h1, h2, h3 {
-  text-wrap: balance;
-}
-
-p {
-  text-wrap: pretty;
-}
-
-a {
-  color: inherit;
-}
-
-:focus-visible {
-  outline: 3px solid var(--red);
-  outline-offset: 3px;
-}
-
-.hero :focus-visible,
-.foot :focus-visible,
-.tracks :focus-visible {
-  outline-color: var(--white);
-}
-
-.visually-hidden:where(:not(:focus-within, :active)) {
-  position: absolute !important;
-  clip-path: inset(50%) !important;
-  overflow: hidden !important;
-  inline-size: 1px !important;
-  block-size: 1px !important;
-  margin: -1px !important;
-  padding: 0 !important;
-  border: 0 !important;
-  white-space: nowrap !important;
-}
-
-.skip-link:not(:focus):not(:focus-within) {
+.sr-only {
   position: absolute;
-  clip-path: inset(50%);
-  overflow: hidden;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
+  width: 1px;
+  height: 1px;
   padding: 0;
-  border: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
   white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 900;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--g900);
+  color: var(--white);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  transition: top 0.16s ease;
 }
 
 .skip-link:focus {
-  position: fixed;
-  inset-block-start: 0.75rem;
-  inset-inline-start: 0.75rem;
-  z-index: 100;
-  padding: 0.65rem 1.15rem;
-  background: var(--g900);
-  color: var(--white);
-  font-weight: 600;
-  font-size: 0.9rem;
-  border-radius: 999px;
-  text-decoration: none;
+  top: 16px;
 }
 
-[inert], [inert] * {
-  cursor: default;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-section {
-  position: relative;
-}
-
-.sec {
-  padding-block: clamp(3.75rem, 7.5vw, 6.5rem);
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
 }
 
 .kicker {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.7rem;
   font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -121,243 +73,359 @@ section {
   color: var(--g600);
 }
 
-.kicker::before {
-  content: "";
-  inline-size: 0.45rem;
-  block-size: 0.45rem;
-  border-radius: 50%;
-  background: var(--g600);
-  opacity: 0.82;
-}
+/* ==========================================================================
+   Optical Liquid Glass Buttons & .box.start-btn Architecture
+   ========================================================================== */
 
-h2 {
-  margin: 0;
-  font-weight: 500;
-  font-size: clamp(1.95rem, 1.35rem + 2.35vw, 3.1rem);
-  line-height: 1.06;
-  letter-spacing: -0.025em;
-}
-
-.lead-copy {
-  margin: 0.9rem 0 0;
-  font-size: 1.04rem;
-  color: var(--muted);
-  max-inline-size: 56ch;
-}
-
-/* =========================================================================
-   FreeFrontend Liquid Glass Action Pill (.btn)
-   - SVG edge displacement lens (#gc-liquid-pill)
-   - Dual-angle Houdini @property conic refractive rim (::after mask exclude)
-   - Opposing 6-layer specular inset caustics + pointer glow (::before)
-   ========================================================================= */
 .btn {
-  --border-width: 1.5px;
+  --btn-bg: rgba(255, 255, 255, 0.54);
+  --btn-fg: var(--g900);
   position: relative;
-  overflow: hidden;
-  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.78rem 1.5rem;
-  min-block-size: 2.85rem;
+  gap: 0.7rem;
+  min-block-size: 46px;
+  padding: 0.65rem 1.35rem;
   border-radius: 999px;
+  border: 1px solid rgba(51, 51, 51, 0.14);
   font: inherit;
-  font-weight: 600;
   font-size: 0.95rem;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: 1.25;
   text-decoration: none;
-  border: 0;
   cursor: pointer;
-  -webkit-backdrop-filter: url(#gc-liquid-pill) saturate(1.65) brightness(1.04);
-  backdrop-filter: url(#gc-liquid-pill) saturate(1.65) brightness(1.04);
+  user-select: none;
+  white-space: nowrap;
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  -webkit-backdrop-filter: url(#gc-liquid-pill) blur(8px) saturate(1.55);
+  backdrop-filter: url(#gc-liquid-pill) blur(8px) saturate(1.55);
+  box-shadow:
+    inset 2px -2px 1px -1px rgba(255, 255, 255, 0.85),
+    inset -2px 2px 1px -1px rgba(255, 255, 255, 0.85),
+    inset 6px -6px 1px -6px rgba(255, 255, 255, 0.45),
+    inset -6px 6px 1px -6px rgba(255, 255, 255, 0.45),
+    inset 0 0 2px rgba(0, 0, 0, 0.28),
+    0 6px 18px rgba(0, 0, 0, 0.12);
   transition:
-    transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),
-    box-shadow 0.35s cubic-bezier(0.25, 1, 0.5, 1),
-    background 0.3s ease,
-    --angle-1 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.22s ease,
+    border-color 0.22s ease;
 }
 
 .btn > * {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
-/* Layer 1: Diagonal + cursor-tracking optical refraction sheen */
-.btn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 1;
-  background:
-    radial-gradient(120px circle at var(--mx, 25%) var(--my, 20%), rgba(255, 255, 255, 0.34), transparent 68%),
-    linear-gradient(
-      var(--angle-2),
-      rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0.44) 44% 52%,
-      rgba(255, 255, 255, 0) 58%
-    );
-  background-size: 100% 100%, 210% 210%;
-  background-position: 0 0, 0% 50%;
-  background-repeat: no-repeat;
-  mix-blend-mode: screen;
-  transition:
-    background-position 0.48s cubic-bezier(0.25, 1, 0.5, 1),
-    --angle-2 0.48s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-/* Layer 2: Petr Knoll conic-gradient carved glass perimeter bezel */
+/* Specular rim glint kept strictly to the button perimeter so label stays sharp */
 .btn::after {
   content: "";
   position: absolute;
   inset: 0;
+  padding: 1.25px;
   border-radius: inherit;
-  padding: var(--border-width);
-  pointer-events: none;
-  z-index: 2;
-  background:
-    conic-gradient(
-      from var(--angle-1) at 50% 50%,
-      rgba(255, 255, 255, 0.85),
-      rgba(255, 255, 255, 0.12) 10% 40%,
-      rgba(255, 255, 255, 0.72) 50%,
-      rgba(255, 255, 255, 0.12) 60% 90%,
-      rgba(255, 255, 255, 0.85)
-    );
+  background: linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    transparent 24%,
+    transparent 76%,
+    rgba(255, 255, 255, 0.86) 100%
+  );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
-  transition: --angle-1 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+  pointer-events: none;
+  z-index: 1;
 }
 
-.btn:hover:not(:disabled) {
-  transform: translateY(-2px) scale(0.99);
+.btn:hover {
+  transform: translateY(-2px);
 }
 
-.btn:hover:not(:disabled)::before {
-  background-position: 0 0, 32% 50%;
+.btn:active {
+  transform: scale(0.95);
 }
 
-.btn:hover:not(:disabled)::after {
-  --angle-1: -125deg;
+.btn:focus-visible {
+  outline: 2px solid var(--g600);
+  outline-offset: 3px;
 }
 
-.btn:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.btn:active:not(:disabled)::before {
-  background-position: 0 0, 56% 20%;
-  --angle-2: -15deg;
-}
-
-.btn:active:not(:disabled)::after {
-  --angle-1: -75deg;
-}
-
-.btn:disabled {
-  opacity: 0.6;
+.btn[disabled] {
+  opacity: 0.56;
   cursor: wait;
-}
-
-.btn--red {
-  background: linear-gradient(155deg var(--in-oklab), rgba(214, 24, 32, 0.84), rgba(164, 10, 18, 0.92));
-  color: var(--white);
-  box-shadow:
-    inset 2px -2px 1px -1px rgba(255, 255, 255, 0.64),
-    inset -2px 2px 1px -1px rgba(255, 255, 255, 0.45),
-    inset 0 -3px 10px rgba(90, 0, 5, 0.24),
-    0 10px 26px rgba(154, 10, 16, 0.28);
-}
-
-.btn--line {
-  background: linear-gradient(-75deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06));
-  color: var(--white);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.24);
-  box-shadow:
-    inset 2px -2px 1px -1px rgba(255, 255, 255, 0.72),
-    inset -2px 2px 1px -1px rgba(255, 255, 255, 0.52),
-    inset 0 0 14px rgba(255, 255, 255, 0.14),
-    0 10px 26px rgba(4, 18, 11, 0.26);
-}
-
-.btn--ink {
-  background: rgba(255, 255, 255, 0.58);
-  color: var(--ink);
-  box-shadow:
-    inset 1.5px -1.5px 1px -0.5px rgba(255, 255, 255, 0.90),
-    inset -1.5px 1.5px 1px -0.5px rgba(255, 255, 255, 0.76),
-    inset 0 0 10px rgba(255, 255, 255, 0.22),
-    0 6px 16px rgba(14, 42, 29, 0.10);
-}
-
-@media (prefers-color-scheme: dark) {
-  .btn--ink {
-    background: rgba(255, 255, 255, 0.12);
-    color: var(--ink);
-    box-shadow:
-      inset 1.5px -1.5px 1px -0.5px rgba(255, 255, 255, 0.42),
-      inset -1.5px 1.5px 1px -0.5px rgba(255, 255, 255, 0.28),
-      0 8px 20px rgba(0, 0, 0, 0.28);
-  }
-}
-
-.btn--ink::after {
-  background:
-    conic-gradient(
-      from var(--angle-1) at 50% 50%,
-      rgba(255, 255, 255, 0.88),
-      rgba(14, 42, 29, 0.16) 14% 38%,
-      rgba(255, 255, 255, 0.78) 50%,
-      rgba(14, 42, 29, 0.14) 62% 88%,
-      rgba(255, 255, 255, 0.88)
-    );
-}
-
-.btn--solid-ink {
-  background: linear-gradient(155deg var(--in-oklab), rgba(14, 48, 32, 0.88), rgba(9, 28, 19, 0.94));
-  color: var(--white);
-  box-shadow:
-    inset 2px -2px 1px -1px rgba(255, 255, 255, 0.42),
-    inset -2px 2px 1px -1px rgba(255, 255, 255, 0.3),
-    0 10px 24px rgba(9, 28, 19, 0.24);
+  transform: none;
 }
 
 .btn--sm {
-  padding: 0.56rem 1.15rem;
-  min-block-size: 2.38rem;
-  font-size: 0.875rem;
+  min-block-size: 40px;
+  padding: 0.48rem 1.05rem;
+  font-size: 0.88rem;
+}
+
+/* Component A: Responsive Liquid Glass Start CTA Pill (.box.start-btn) */
+.start-btn {
+  --btn-bg: rgba(255, 255, 255, 0.82);
+  --btn-fg: #222423;
+  min-block-size: clamp(50px, 6.2vw, 60px);
+  padding: 0.42rem 0.55rem 0.42rem 1.35rem;
+  gap: 0.9rem;
+  border: 1px double rgba(51, 51, 51, 0.16);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow:
+    inset 2px -2px 1px -1px rgba(255, 255, 255, 0.94),
+    inset -2px 2px 1px -1px rgba(255, 255, 255, 0.94),
+    inset 6px -6px 1px -6px rgba(255, 255, 255, 0.58),
+    inset -6px 6px 1px -6px rgba(255, 255, 255, 0.58),
+    inset 0 0 2px rgba(0, 0, 0, 0.42),
+    0 10px 24px rgba(0, 0, 0, 0.20);
+}
+
+.start-btn .text {
+  font-size: clamp(0.98rem, 1.5vw, 1.12rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.start-btn .btn-icon {
+  flex-shrink: 0;
+  width: clamp(36px, 4.4vw, 42px);
+  height: clamp(36px, 4.4vw, 42px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background: #242625;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease;
+}
+
+.start-btn .btn-icon .svg {
+  width: 15px;
+  height: 15px;
+  fill: #F5F5F7;
+}
+
+.start-btn .circle-overlay {
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: inherit;
+  filter: blur(0.8px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.start-btn:hover {
+  transform: translateY(-3px);
+  --btn-bg: rgba(255, 255, 255, 0.92);
+}
+
+.start-btn:hover .btn-icon {
+  transform: scale(1.08);
+  background: var(--red);
+}
+
+.start-btn:active {
+  transform: scale(0.94);
+}
+
+.start-btn:active .btn-icon {
+  transform: scale(0.94);
+}
+
+/* Primary crimson action button */
+.btn--red {
+  --btn-bg: rgba(188, 28, 34, 0.92);
+  --btn-fg: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 2px -2px 1px -1px rgba(255, 255, 255, 0.42),
+    inset -2px 2px 1px -1px rgba(255, 255, 255, 0.32),
+    inset 0 0 2px rgba(0, 0, 0, 0.35),
+    0 8px 20px rgba(152, 22, 28, 0.28);
+}
+
+.btn--red:hover {
+  --btn-bg: rgba(164, 22, 28, 0.96);
+}
+
+/* Hero smoked glass outline pill over photography */
+.btn--line {
+  --btn-bg: rgba(255, 255, 255, 0.16);
+  --btn-fg: #FFFFFF;
+  min-block-size: clamp(50px, 6.2vw, 60px);
+  padding: 0.65rem 1.45rem;
+  border-color: rgba(255, 255, 255, 0.40);
+  box-shadow:
+    inset 2px -2px 1px -1px rgba(255, 255, 255, 0.42),
+    inset -2px 2px 1px -1px rgba(255, 255, 255, 0.36),
+    inset 0 0 2px rgba(0, 0, 0, 0.42),
+    0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.btn--line:hover {
+  --btn-bg: rgba(255, 255, 255, 0.26);
+}
+
+/* Neutral outline glass button on studio canvas & dialogs */
+.btn--ink {
+  --btn-bg: rgba(255, 255, 255, 0.56);
+  --btn-fg: var(--ink);
+  border-color: rgba(22, 24, 23, 0.18);
+}
+
+.btn--ink:hover {
+  --btn-bg: rgba(255, 255, 255, 0.80);
+}
+
+/* Solid dark neutral action button */
+.btn--solid-ink {
+  --btn-bg: #1B1E1D;
+  --btn-fg: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 2px -2px 1px -1px rgba(255, 255, 255, 0.28),
+    inset -2px 2px 1px -1px rgba(255, 255, 255, 0.20),
+    inset 0 0 2px rgba(0, 0, 0, 0.55),
+    0 8px 20px rgba(0, 0, 0, 0.20);
+}
+
+.btn--solid-ink:hover {
+  --btn-bg: #2A2E2C;
+}
+
+.btn--ghost {
+  --btn-bg: rgba(255, 255, 255, 0.44);
+  --btn-fg: var(--muted);
+  border-color: rgba(22, 24, 23, 0.16);
+}
+
+.btn--ghost:hover {
+  --btn-bg: rgba(255, 255, 255, 0.72);
+  --btn-fg: var(--ink);
+}
+
+.btn--danger {
+  --btn-bg: rgba(196, 32, 39, 0.10);
+  --btn-fg: #A1181F;
+  border-color: rgba(196, 32, 39, 0.34);
+}
+
+.btn--danger:hover {
+  --btn-bg: rgba(196, 32, 39, 0.18);
+}
+
+:root[data-theme="dark"] .btn--ink,
+:root[data-theme="dim"] .btn--ink,
+:root[data-theme="dark"] .btn--ghost,
+:root[data-theme="dim"] .btn--ghost {
+  --btn-bg: rgba(255, 255, 255, 0.10);
+  --btn-fg: #F2F4F6;
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 2px -2px 1px -1px rgba(255, 255, 255, 0.28),
+    inset -2px 2px 1px -1px rgba(255, 255, 255, 0.24),
+    inset 0 0 2px rgba(0, 0, 0, 0.48),
+    0 8px 22px rgba(0, 0, 0, 0.32);
+}
+
+:root[data-theme="dark"] .btn--ink:hover,
+:root[data-theme="dim"] .btn--ink:hover,
+:root[data-theme="dark"] .btn--ghost:hover,
+:root[data-theme="dim"] .btn--ghost:hover {
+  --btn-bg: rgba(255, 255, 255, 0.18);
+}
+
+:root[data-theme="dark"] .btn--solid-ink,
+:root[data-theme="dim"] .btn--solid-ink {
+  --btn-bg: #F2F4F6;
+  --btn-fg: #141518;
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+:root[data-theme="dark"] .btn--solid-ink:hover,
+:root[data-theme="dim"] .btn--solid-ink:hover {
+  --btn-bg: #FFFFFF;
+}
+
+:root[data-theme="dark"] .btn--danger,
+:root[data-theme="dim"] .btn--danger {
+  --btn-bg: rgba(255, 107, 114, 0.16);
+  --btn-fg: #FFB5B8;
+  border-color: rgba(255, 125, 130, 0.44);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dim"]) .btn--ink,
+  :root:not([data-theme="light"]):not([data-theme="dim"]) .btn--ghost {
+    --btn-bg: rgba(255, 255, 255, 0.10);
+    --btn-fg: #F2F4F6;
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow:
+      inset 2px -2px 1px -1px rgba(255, 255, 255, 0.28),
+      inset -2px 2px 1px -1px rgba(255, 255, 255, 0.24),
+      inset 0 0 2px rgba(0, 0, 0, 0.48),
+      0 8px 22px rgba(0, 0, 0, 0.32);
+  }
+
+  :root:not([data-theme="light"]):not([data-theme="dim"]) .btn--ink:hover,
+  :root:not([data-theme="light"]):not([data-theme="dim"]) .btn--ghost:hover {
+    --btn-bg: rgba(255, 255, 255, 0.18);
+  }
+
+  :root:not([data-theme="light"]):not([data-theme="dim"]) .btn--solid-ink {
+    --btn-bg: #F2F4F6;
+    --btn-fg: #141518;
+    border-color: rgba(255, 255, 255, 0.55);
+  }
+
+  :root:not([data-theme="light"]):not([data-theme="dim"]) .btn--solid-ink:hover {
+    --btn-bg: #FFFFFF;
+  }
+
+  :root:not([data-theme="light"]):not([data-theme="dim"]) .btn--danger {
+    --btn-bg: rgba(255, 107, 114, 0.16);
+    --btn-fg: #FFB5B8;
+    border-color: rgba(255, 125, 130, 0.44);
+  }
+}
+
+@media (max-width: 480px) {
+  .start-btn {
+    padding: 0.4rem 0.48rem 0.4rem 1.15rem;
+    gap: 0.7rem;
+  }
 }
 
 @media (forced-colors: active) {
-  .btn,
-  .site__in,
-  .portal-card,
-  .dates li,
-  .notice-col,
-  .tlist,
-  dialog.dlg {
-    forced-color-adjust: auto;
-    border: 1px solid CanvasText;
+  .btn {
+    border: 2px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+  }
+
+  .btn::after,
+  .start-btn .circle-overlay {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-  .btn:hover:not(:disabled) {
-    transform: none;
-  }
   html {
     scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

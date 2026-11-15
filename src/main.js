@@ -15,14 +15,8 @@ import { Footer } from './components/Footer.js';
 import { AuthDialog } from './components/AuthDialog.js';
 import { AbstractDialog } from './components/AbstractDialog.js';
 
-import {
-  initHeroArtwork,
-  initDatesArtwork,
-  initTracksArtwork,
-  initSpeakersArtwork,
-  initRegArtwork,
-} from './lib/artwork.js';
-import { initLiquidGlassPointer } from './lib/glass.js';
+import { initHeroArtwork } from './lib/artwork.js';
+import { initLiquidGlassPointer, initThemeSwitcher } from './lib/glass.js';
 import { initMobileNav, initActiveNavIndicator } from './lib/nav.js';
 import { initPostInteractionValidation } from './lib/validation.js';
 import { initPortalController } from './controllers/portalController.js';
@@ -44,12 +38,9 @@ root.innerHTML = [
 ].join('\n');
 
 initHeroArtwork();
-initDatesArtwork();
-initTracksArtwork();
-initSpeakersArtwork();
-initRegArtwork();
 initMobileNav();
 initActiveNavIndicator();
 initPostInteractionValidation();
 initLiquidGlassPointer();
+initThemeSwitcher();
 initPortalController();

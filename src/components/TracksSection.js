@@ -15,9 +15,10 @@ export function TracksSection() {
 
   return `
 <section class="sec tracks" id="tracks" aria-labelledby="tracks-h">
-  <div class="sec-topo-wrap" aria-hidden="true">
-    <svg class="sec-topo" id="tracksContours" viewBox="0 0 1440 860" preserveAspectRatio="xMidYMid slice"></svg>
-  </div>
+  <picture class="sec-photo sec-photo--valley" aria-hidden="true">
+    <source type="image/webp" srcset="/assets/photos/beytepe-valley-960.webp 960w, /assets/photos/beytepe-valley-1920.webp 1920w" sizes="100vw">
+    <img class="sec-photo__img" src="/assets/photos/beytepe-valley-1920.jpg" srcset="/assets/photos/beytepe-valley-960.jpg 960w, /assets/photos/beytepe-valley-1920.jpg 1920w" sizes="100vw" alt="" width="1920" height="1440" decoding="async">
+  </picture>
   <div class="wrap tracks__grid">
     <div class="tracks__side">
       <p class="kicker">Call for papers</p>

@@ -2,6 +2,7 @@
   position: relative;
   overflow: clip;
   padding-block: clamp(72px, 8.5vw, 118px);
+  background: transparent;
 }
 
 .sec > .wrap {
@@ -9,21 +10,55 @@
   z-index: 2;
 }
 
-.sec-topo-wrap {
+/* ==========================================================================
+   Softly Feathered Beytepe Campus Photography Substrates (Zero Seams)
+   ========================================================================== */
+
+.sec-photo {
   position: absolute;
   inset: 0;
-  overflow: hidden;
   pointer-events: none;
   z-index: 0;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 8%,
+    #000 32%,
+    #000 74%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 8%,
+    #000 32%,
+    #000 74%,
+    transparent 100%
+  );
 }
 
-.sec-topo {
-  position: absolute;
-  inset: 0;
+.sec-photo__img {
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
-  color: #1E6B3E;
+  object-fit: cover;
+  opacity: 0.28;
+  filter: saturate(1.04) contrast(1.02);
+}
+
+.sec-photo--amfi .sec-photo__img {
+  object-position: 56% 42%;
+  opacity: 0.26;
+}
+
+.sec-photo--valley .sec-photo__img {
+  object-position: 50% 48%;
+  opacity: 0.30;
+}
+
+.sec-photo--library .sec-photo__img {
+  object-position: 50% 46%;
+  opacity: 0.30;
 }
 
 .kicker {
@@ -46,78 +81,7 @@
 }
 
 /* ==========================================================================
-   Atmospheric Botanical Substrates (for vivid Liquid Glass refraction)
-   ========================================================================== */
-
-.dates-sec {
-  background:
-    radial-gradient(62% 72% at 14% 22%, rgba(43, 122, 75, 0.24), transparent 68%),
-    radial-gradient(54% 68% at 86% 78%, rgba(14, 42, 29, 0.18), transparent 65%),
-    linear-gradient(165deg, #F3FAF6 0%, #E1F1E7 54%, #EDF7F1 100%);
-}
-
-.dates-sec::before {
-  content: "";
-  position: absolute;
-  inset: 14% 12% auto auto;
-  width: clamp(240px, 34vw, 460px);
-  height: clamp(240px, 34vw, 460px);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(43, 122, 75, 0.34), rgba(20, 90, 52, 0.08) 62%, transparent 74%);
-  filter: blur(44px);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.tracks {
-  background:
-    radial-gradient(58% 66% at 82% 28%, rgba(43, 122, 75, 0.26), transparent 64%),
-    radial-gradient(48% 58% at 18% 82%, rgba(227, 29, 36, 0.08), transparent 62%),
-    linear-gradient(155deg, #ECF7F0 0%, #D9EDE1 56%, #E8F4ED 100%);
-}
-
-.tracks::before {
-  content: "";
-  position: absolute;
-  inset: auto auto 12% 38%;
-  width: clamp(280px, 38vw, 520px);
-  height: clamp(220px, 28vw, 380px);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(28, 108, 62, 0.28), rgba(43, 122, 75, 0.08) 64%, transparent 76%);
-  filter: blur(50px);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.speakers {
-  background:
-    radial-gradient(52% 62% at 24% 72%, rgba(43, 122, 75, 0.22), transparent 65%),
-    radial-gradient(46% 52% at 84% 18%, rgba(14, 42, 29, 0.14), transparent 62%),
-    linear-gradient(170deg, #F5FBF7 0%, #E5F3EA 58%, #EEF8F2 100%);
-}
-
-.reg {
-  background:
-    radial-gradient(56% 70% at 76% 42%, rgba(43, 122, 75, 0.30), transparent 64%),
-    radial-gradient(42% 54% at 16% 74%, rgba(227, 29, 36, 0.09), transparent 64%),
-    linear-gradient(160deg, #E7F4EC 0%, #CFE7D8 58%, #E2F1E8 100%);
-}
-
-.reg::before {
-  content: "";
-  position: absolute;
-  inset: 18% 10% auto auto;
-  width: clamp(260px, 36vw, 480px);
-  height: clamp(260px, 36vw, 480px);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(22, 88, 52, 0.30), rgba(227, 29, 36, 0.08) 62%, transparent 74%);
-  filter: blur(48px);
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* ==========================================================================
-   Shared Liquid Glass Tablet Architecture (FreeFrontend Spec + Specular Rim)
+   Shared Optical Liquid Glass Tablet Architecture
    ========================================================================== */
 
 .dates li,
@@ -128,8 +92,8 @@
   overflow: hidden;
   border-radius: 26px;
   background: var(--glass-surface);
-  -webkit-backdrop-filter: url(#gc-liquid-card) blur(10px) saturate(1.75) brightness(1.04);
-  backdrop-filter: url(#gc-liquid-card) blur(10px) saturate(1.75) brightness(1.04);
+  -webkit-backdrop-filter: url(#gc-liquid-card) blur(12px) saturate(1.70);
+  backdrop-filter: url(#gc-liquid-card) blur(12px) saturate(1.70);
   box-shadow: var(--glass-volume-shadow);
   transition:
     transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
@@ -156,11 +120,11 @@
   border-radius: inherit;
   background: radial-gradient(
     320px circle at var(--mx, 28%) var(--my, 18%),
-    rgba(255, 255, 255, 0.44),
-    rgba(255, 255, 255, 0.10) 42%,
+    rgba(255, 255, 255, 0.36),
+    rgba(255, 255, 255, 0.08) 44%,
     transparent 74%
   );
-  opacity: 0.78;
+  opacity: 0.72;
   pointer-events: none;
   z-index: 0;
   transition: opacity 0.25s ease;
@@ -173,17 +137,9 @@
   content: "";
   position: absolute;
   inset: 0;
-  padding: 1.5px;
+  padding: 1.4px;
   border-radius: inherit;
-  background: conic-gradient(
-    from var(--angle-1, -75deg) at 50% 50%,
-    rgba(255, 255, 255, 0.92) 0deg,
-    rgba(255, 255, 255, 0.14) 68deg,
-    rgba(43, 122, 75, 0.32) 148deg,
-    rgba(255, 255, 255, 0.85) 216deg,
-    rgba(255, 255, 255, 0.12) 294deg,
-    rgba(255, 255, 255, 0.92) 360deg
-  );
+  background: var(--glass-conic-rim);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -206,8 +162,12 @@
 }
 
 /* ==========================================================================
-   Important Dates
+   Important Dates (No index numbers)
    ========================================================================== */
+
+.dates-sec {
+  z-index: 1;
+}
 
 .dates {
   list-style: none;
@@ -233,8 +193,8 @@
 .dates li:first-child::before {
   background: radial-gradient(
     320px circle at var(--mx, 28%) var(--my, 18%),
-    rgba(167, 243, 208, 0.24),
-    rgba(255, 255, 255, 0.08) 44%,
+    rgba(255, 255, 255, 0.24),
+    rgba(255, 255, 255, 0.06) 44%,
     transparent 74%
   );
 }
@@ -243,25 +203,12 @@
   background: conic-gradient(
     from var(--angle-1, -75deg) at 50% 50%,
     rgba(255, 255, 255, 0.68) 0deg,
-    rgba(255, 255, 255, 0.12) 72deg,
-    rgba(116, 214, 155, 0.42) 154deg,
+    rgba(255, 255, 255, 0.14) 72deg,
+    rgba(255, 255, 255, 0.36) 154deg,
     rgba(255, 255, 255, 0.56) 222deg,
     rgba(255, 255, 255, 0.10) 298deg,
     rgba(255, 255, 255, 0.68) 360deg
   );
-}
-
-.d-n {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--g600);
-  font-variant-numeric: tabular-nums;
-  margin-bottom: 18px;
-}
-
-.dates li:first-child .d-n {
-  color: rgba(212, 244, 224, 0.84);
 }
 
 .d-day {
@@ -294,15 +241,15 @@
 .d-what {
   margin: 18px 0 0;
   padding-top: 16px;
-  border-top: 1px solid color-mix(in oklab, var(--g900) 14%, transparent);
+  border-top: 1px solid var(--line);
   font-size: 0.98rem;
   line-height: 1.48;
   color: var(--muted);
 }
 
 .dates li:first-child .d-what {
-  border-top-color: rgba(255, 255, 255, 0.18);
-  color: rgba(244, 249, 246, 0.90);
+  border-top-color: rgba(255, 255, 255, 0.20);
+  color: rgba(244, 246, 245, 0.90);
 }
 
 /* ==========================================================================
@@ -336,8 +283,7 @@
 }
 
 .tlist li + li {
-  border-top: 1px solid rgba(14, 42, 29, 0.12);
-  border-top: 1px solid color-mix(in oklab, var(--g900) 14%, transparent);
+  border-top: 1px solid var(--line);
 }
 
 .track-row {
@@ -358,7 +304,7 @@
 
 .track-row:hover,
 .track-row:focus-visible {
-  background: rgba(255, 255, 255, 0.30);
+  background: rgba(255, 255, 255, 0.26);
 }
 
 .track-row:focus-visible {
@@ -494,8 +440,7 @@
   align-items: baseline;
   gap: 16px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(14, 42, 29, 0.12);
-  border-bottom: 1px solid color-mix(in oklab, var(--g900) 14%, transparent);
+  border-bottom: 1px solid var(--line);
 }
 
 .portal-summary dt {
@@ -521,16 +466,14 @@
 }
 
 /* ==========================================================================
-   Footer
+   Footer & Component B: Vadik Matveev Liquid Glass Theme Switcher (#switcher)
    ========================================================================== */
 
 .foot {
-  background:
-    radial-gradient(60% 80% at 15% 15%, rgba(43, 122, 75, 0.26), transparent 65%),
-    linear-gradient(165deg, #071910 0%, #0D291C 58%, #123624 100%);
-  color: #F4F9F6;
+  background: var(--foot-bg);
+  color: #F2F4F6;
   padding: clamp(56px, 7vw, 88px) 0 clamp(28px, 4vw, 40px);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .foot__grid {
@@ -546,10 +489,10 @@
   padding: 10px 16px;
   margin-bottom: 20px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.20);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
     0 10px 24px rgba(0, 0, 0, 0.24);
 }
 
@@ -564,7 +507,7 @@
   font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: rgba(167, 243, 208, 0.82);
+  color: rgba(226, 232, 229, 0.68);
 }
 
 .foot h2 {
@@ -581,7 +524,7 @@
   margin: 0;
   font-size: 0.96rem;
   line-height: 1.65;
-  color: rgba(232, 244, 236, 0.82);
+  color: rgba(235, 240, 238, 0.78);
   max-width: 48ch;
 }
 
@@ -593,93 +536,211 @@
 .foot__base {
   margin-top: clamp(36px, 5vw, 56px);
   padding-top: 22px;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   font-size: 0.86rem;
-  color: rgba(220, 238, 227, 0.72);
+  color: rgba(226, 232, 229, 0.68);
+}
+
+.switcher {
+  --sw-bg: color-mix(in oklab, #bbbbbc 16%, transparent);
+  --sw-light: #ffffff;
+  --sw-dark: #000000;
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(46px, 1fr));
+  align-items: center;
+  min-block-size: 46px;
+  padding: 5px 6px;
+  margin: 0;
+  border: 0;
+  border-radius: 99em;
+  background-color: var(--sw-bg);
+  -webkit-backdrop-filter: blur(8px) url(#switcher) saturate(var(--saturation));
+  backdrop-filter: blur(8px) url(#switcher) saturate(var(--saturation));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--sw-light) 18%, transparent),
+    inset 1.8px 3px 0px -2px color-mix(in oklab, var(--sw-light) 65%, transparent),
+    inset -2px -2px 0px -2px color-mix(in oklab, var(--sw-light) 55%, transparent),
+    inset -3px -8px 1px -6px color-mix(in oklab, var(--sw-light) 42%, transparent),
+    inset -0.3px -1px 4px 0px color-mix(in oklab, var(--sw-dark) 24%, transparent),
+    inset -1.5px 2.5px 0px -2px color-mix(in oklab, var(--sw-dark) 36%, transparent),
+    inset 0px 3px 4px -2px color-mix(in oklab, var(--sw-dark) 36%, transparent),
+    inset 2px -6.5px 1px -4px color-mix(in oklab, var(--sw-dark) 18%, transparent),
+    0px 2px 8px 0px color-mix(in oklab, var(--sw-dark) 26%, transparent),
+    0px 6px 16px 0px color-mix(in oklab, var(--sw-dark) 18%, transparent);
+  transition: background-color 400ms cubic-bezier(1, 0, 0.4, 1), box-shadow 400ms cubic-bezier(1, 0, 0.4, 1);
+}
+
+.switcher::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 4px;
+  bottom: 4px;
+  width: calc((100% - 10px) / 3);
+  border-radius: 99em;
+  background-color: color-mix(in oklab, #ffffff 34%, transparent);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.38),
+    inset 2px 1px 0px -1px rgba(255, 255, 255, 0.85),
+    inset -1.5px -1px 0px -1px rgba(255, 255, 255, 0.72),
+    0px 3px 8px rgba(0, 0, 0, 0.26);
+  z-index: -1;
+  transition:
+    background-color 400ms cubic-bezier(1, 0, 0.4, 1),
+    transform 400ms cubic-bezier(1, 0, 0.4, 1);
+}
+
+.switcher__option {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6px 12px;
+  min-block-size: 36px;
+  border-radius: 99em;
+  cursor: pointer;
+  color: rgba(235, 240, 238, 0.84);
+  transition: color 180ms ease;
+}
+
+.switcher__option:hover {
+  color: #FFFFFF;
+}
+
+.switcher__input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.switcher__option:has(.switcher__input:focus-visible) {
+  outline: 2px solid #FFFFFF;
+  outline-offset: -2px;
+}
+
+.switcher__icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  transition: transform 200ms cubic-bezier(0.5, 0, 0, 1);
+}
+
+.switcher__option:hover .switcher__icon {
+  transform: scale(1.12);
+}
+
+.switcher__option:has(.switcher__input:checked) {
+  color: #FFFFFF;
+  cursor: default;
+}
+
+.switcher:has(.switcher__input[c-option="1"]:checked)::after {
+  transform: translateX(0%);
+  transform-origin: right;
+  animation: scaleToggle 420ms ease;
+}
+
+.switcher:has(.switcher__input[c-option="2"]:checked)::after {
+  transform: translateX(100%);
+  transform-origin: center;
+  animation: scaleToggle2 420ms ease;
+}
+
+.switcher[c-previous="1"]:has(.switcher__input[c-option="2"]:checked)::after {
+  transform-origin: left;
+}
+
+.switcher[c-previous="3"]:has(.switcher__input[c-option="2"]:checked)::after {
+  transform-origin: right;
+}
+
+.switcher:has(.switcher__input[c-option="3"]:checked)::after {
+  transform: translateX(200%);
+  transform-origin: left;
+  animation: scaleToggle3 420ms ease;
+}
+
+@keyframes scaleToggle {
+  0% { scale: 1 1; }
+  50% { scale: 1.10 1; }
+  100% { scale: 1 1; }
+}
+
+@keyframes scaleToggle2 {
+  0% { scale: 1 1; }
+  50% { scale: 1.14 1; }
+  100% { scale: 1 1; }
+}
+
+@keyframes scaleToggle3 {
+  0% { scale: 1 1; }
+  50% { scale: 1.10 1; }
+  100% { scale: 1 1; }
 }
 
 /* ==========================================================================
-   Dark Mode & Responsive Breakpoints
+   Dark & Dim Photo Attenuation & Responsive Breakpoints
    ========================================================================== */
 
+:root[data-theme="dark"] .sec-photo__img,
+:root[data-theme="dim"] .sec-photo__img {
+  opacity: 0.24;
+  filter: saturate(0.92) contrast(1.06) brightness(0.86);
+}
+
+:root[data-theme="dark"] .track-row:hover,
+:root[data-theme="dark"] .track-row:focus-visible,
+:root[data-theme="dim"] .track-row:hover,
+:root[data-theme="dim"] .track-row:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="dark"] .dates li::before,
+:root[data-theme="dark"] .tlist::before,
+:root[data-theme="dark"] .notice-col::before,
+:root[data-theme="dark"] .portal-card::before,
+:root[data-theme="dim"] .dates li::before,
+:root[data-theme="dim"] .tlist::before,
+:root[data-theme="dim"] .notice-col::before,
+:root[data-theme="dim"] .portal-card::before {
+  background: radial-gradient(
+    320px circle at var(--mx, 28%) var(--my, 18%),
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.04) 44%,
+    transparent 74%
+  );
+}
+
 @media (prefers-color-scheme: dark) {
-  .sec-topo {
-    color: #6CD89B;
+  :root:not([data-theme="light"]):not([data-theme="dim"]) .sec-photo__img {
+    opacity: 0.24;
+    filter: saturate(0.92) contrast(1.06) brightness(0.86);
   }
 
-  .dates-sec {
-    background:
-      radial-gradient(60% 70% at 14% 22%, rgba(43, 122, 75, 0.36), transparent 68%),
-      radial-gradient(50% 62% at 86% 78%, rgba(20, 88, 52, 0.28), transparent 65%),
-      linear-gradient(165deg, #07170F 0%, #0C2619 54%, #081D13 100%);
+  :root:not([data-theme="light"]):not([data-theme="dim"]) .track-row:hover,
+  :root:not([data-theme="light"]):not([data-theme="dim"]) .track-row:focus-visible {
+    background: rgba(255, 255, 255, 0.08);
   }
 
-  .tracks {
-    background:
-      radial-gradient(58% 66% at 82% 28%, rgba(43, 122, 75, 0.34), transparent 64%),
-      radial-gradient(48% 58% at 18% 82%, rgba(227, 29, 36, 0.14), transparent 62%),
-      linear-gradient(155deg, #081C12 0%, #0E2E1E 56%, #091E13 100%);
-  }
-
-  .speakers {
-    background:
-      radial-gradient(52% 62% at 24% 72%, rgba(43, 122, 75, 0.28), transparent 65%),
-      radial-gradient(46% 52% at 84% 18%, rgba(30, 102, 62, 0.24), transparent 62%),
-      linear-gradient(170deg, #06140D 0%, #0B2317 58%, #071910 100%);
-  }
-
-  .reg {
-    background:
-      radial-gradient(56% 70% at 76% 42%, rgba(43, 122, 75, 0.38), transparent 64%),
-      radial-gradient(42% 54% at 16% 74%, rgba(227, 29, 36, 0.14), transparent 64%),
-      linear-gradient(160deg, #092115 0%, #123725 58%, #0A2518 100%);
-  }
-
-  .dates li::before,
-  .tlist::before,
-  .notice-col::before,
-  .portal-card::before {
+  :root:not([data-theme="light"]):not([data-theme="dim"]) .dates li::before,
+  :root:not([data-theme="light"]):not([data-theme="dim"]) .tlist::before,
+  :root:not([data-theme="light"]):not([data-theme="dim"]) .notice-col::before,
+  :root:not([data-theme="light"]):not([data-theme="dim"]) .portal-card::before {
     background: radial-gradient(
       320px circle at var(--mx, 28%) var(--my, 18%),
-      rgba(167, 243, 208, 0.22),
-      rgba(255, 255, 255, 0.06) 44%,
+      rgba(255, 255, 255, 0.16),
+      rgba(255, 255, 255, 0.04) 44%,
       transparent 74%
     );
-  }
-
-  .dates li::after,
-  .tlist::after,
-  .notice-col::after,
-  .portal-card::after {
-    background: conic-gradient(
-      from var(--angle-1, -75deg) at 50% 50%,
-      rgba(255, 255, 255, 0.62) 0deg,
-      rgba(255, 255, 255, 0.08) 70deg,
-      rgba(94, 208, 144, 0.36) 152deg,
-      rgba(255, 255, 255, 0.50) 218deg,
-      rgba(255, 255, 255, 0.08) 296deg,
-      rgba(255, 255, 255, 0.62) 360deg
-    );
-  }
-
-  .d-what,
-  .tlist li + li,
-  .portal-summary > div {
-    border-color: rgba(255, 255, 255, 0.14);
-  }
-
-  .track-row:hover,
-  .track-row:focus-visible {
-    background: rgba(255, 255, 255, 0.09);
-  }
-
-  .track-row:hover .a,
-  .track-row:focus-visible .a {
-    color: #FF8A8E;
-  }
-
-  .d-month {
-    color: #7CE0A6;
   }
 }
 
@@ -717,7 +778,8 @@
   .dates li,
   .tlist,
   .notice-col,
-  .portal-card {
+  .portal-card,
+  .switcher {
     border: 1px solid CanvasText;
     backdrop-filter: none;
   }
@@ -729,7 +791,8 @@
   .notice-col::before,
   .notice-col::after,
   .portal-card::before,
-  .portal-card::after {
+  .portal-card::after,
+  .switcher::after {
     display: none;
   }
 }
