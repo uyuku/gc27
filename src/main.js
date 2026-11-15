@@ -4,6 +4,7 @@ import './styles/header.css';
 import './styles/hero.css';
 import './styles/sections.css';
 import './styles/dialogs.css';
+import './styles/redesign.css';
 
 import { Header } from './components/Header.js';
 import { Hero } from './components/Hero.js';

@@ -106,7 +106,7 @@ export function initPortalController() {
       acts.className = 'portal-item__actions';
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
-      delBtn.className = 'btn btn--ink btn--sm';
+      delBtn.className = 'cbtn';
       delBtn.textContent = 'Withdraw';
       delBtn.addEventListener('click', () => withdrawAbstract(item.id, delBtn));
       acts.appendChild(delBtn);
