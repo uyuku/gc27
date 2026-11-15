@@ -106,7 +106,7 @@ export function initPortalController() {
       acts.className = 'portal-item__actions';
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
-      delBtn.className = 'cbtn';
+      delBtn.className = 'btn btn--ink btn--sm';
       delBtn.textContent = 'Withdraw';
       delBtn.addEventListener('click', () => withdrawAbstract(item.id, delBtn));
       acts.appendChild(delBtn);
@@ -175,7 +175,7 @@ export function initPortalController() {
   function renderState() {
     const navAccount = el('navAccountBtn');
     const heroAuth = el('heroAuthBtn');
-    const signedState = el('portalSignedState');
+    const badge = el('portalBadge');
     const outView = el('portalLoggedOutView');
     const inView = el('portalLoggedInView');
 
@@ -186,8 +186,8 @@ export function initPortalController() {
       heroAuth.textContent = 'My Account';
       heroAuth.dataset.openAuth = 'portal';
 
-      signedState.hidden = false;
-      signedState.textContent = state.user.emailVerified ? 'Verified' : 'Unverified email';
+      badge.textContent = state.user.emailVerified ? 'Verified' : 'Verify email';
+      badge.classList.add('portal-badge--on');
       outView.hidden = true;
       inView.hidden = false;
 
@@ -226,7 +226,8 @@ export function initPortalController() {
       heroAuth.textContent = 'Sign In / Register';
       heroAuth.dataset.openAuth = 'register';
 
-      signedState.hidden = true;
+      badge.textContent = 'Not signed in';
+      badge.classList.remove('portal-badge--on');
       outView.hidden = false;
       inView.hidden = true;
 
@@ -549,7 +550,7 @@ export function initPortalController() {
           'regFormStatus',
           res.portal?.user?.isHacettepe
             ? 'Email verified. Hacettepe University Member status unlocked.'
-            : 'Email verified. You can now submit abstracts and enable 2FA.',
+            : 'Email verified. You can now submit abstracts.',
         );
       }
     } catch (err) {
