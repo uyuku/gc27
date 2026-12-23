@@ -3,8 +3,20 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: calc(var(--hh) + 0.75rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* The page behind an open dialog stays still. */
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  background: #6a7b73; /* the empty scrollbar strip matches the dimmed page */
 }
 
 body {
@@ -132,13 +144,6 @@ h2 {
   letter-spacing: -0.015em;
 }
 
-.lead-copy {
-  margin: 0.9rem 0 0;
-  font-size: 1.04rem;
-  color: var(--muted);
-  max-inline-size: 56ch;
-}
-
 .btn {
   display: inline-flex;
   align-items: center;
@@ -166,7 +171,7 @@ h2 {
 }
 
 .btn--red {
-  background: var(--red);
+  background: var(--red-button);
   color: var(--white);
 }
 
@@ -210,26 +215,4 @@ h2 {
   min-block-size: 2.35rem;
   font-size: 0.875rem;
   white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .rise {
-    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-  .rise:nth-child(2) {
-    animation-delay: 0.07s;
-  }
-  .rise:nth-child(3) {
-    animation-delay: 0.14s;
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
 }

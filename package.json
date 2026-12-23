@@ -3,16 +3,22 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "GC27 Conference website (Vite frontend + Node/SQLite backend)",
+  "description": "GC27 conference website: a static Google Forms edition and a self-hosted Node/SQLite edition from one source",
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "dev:google-forms": "vite --mode google-forms",
+    "build": "npm run build:google-forms && npm run build:fullstack",
+    "build:google-forms": "vite build --mode google-forms",
+    "build:fullstack": "vite build --mode fullstack",
+    "preview:google-forms": "vite preview --mode google-forms --outDir dist-google-forms",
     "start": "node server.mjs",
-    "test": "vite build && node --test tests/*.test.mjs"
+    "admin": "node scripts/admin.mjs",
+    "apps-script": "node scripts/build_apps_script.mjs",
+    "pretest": "npm run build",
+    "test": "node --test \"tests/*.test.mjs\""
   },
   "engines": {
-    "node": ">=26.0.0"
+    "node": ">=22.13.0"
   },
   "devDependencies": {
     "vite": "^8.3.8"

@@ -1,8 +1,23 @@
 node_modules/
-dist/
+
+# Build output
+/dist/
+/dist-google-forms/
+/dist-fullstack/
+
+# Runtime data: accounts, abstracts, uploaded files.
+# The leading slash matters. A plain "data/" would also drop src/data/, the conference facts.
+/storage/
 /data/
-previews/
+!/src/data/
 *.db
 *.db-wal
 *.db-shm
+
+# Secrets
+.env
+.env.*
+!.env.example
+
 .DS_Store
+*.log

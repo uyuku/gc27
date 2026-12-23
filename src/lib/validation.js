@@ -93,7 +93,6 @@ export function initPostInteractionValidation() {
     const state = dirty.get(t) || { edited: false, blurred: false };
     state.edited = true;
     dirty.set(t, state);
-    t.setCustomValidity?.('');
     syncField(t, false);
   });
 
@@ -103,6 +102,12 @@ export function initPostInteractionValidation() {
       const t = e.target;
       dirty.set(t, { edited: true, blurred: true });
       announced.add(t);
+      // Our own message sits under the field; the browser's bubble would cover it.
+      if (t.dataset.error) {
+        e.preventDefault();
+        const first = [...t.form.elements].find((field) => field.willValidate && !field.validity.valid);
+        if (first === t) t.focus();
+      }
       syncField(t, false);
     },
     true,

@@ -5,38 +5,34 @@ import './styles/hero.css';
 import './styles/sections.css';
 import './styles/dialogs.css';
 
+// Resolved at build time to src/editions/google-forms.js or src/editions/fullstack.js,
+// so neither bundle contains the other edition's code.
+import { edition } from '#edition';
+
 import { Header } from './components/Header.js';
-import { Hero, initHeroContours } from './components/Hero.js';
+import { Hero } from './components/Hero.js';
 import { DatesSection } from './components/DatesSection.js';
 import { TracksSection } from './components/TracksSection.js';
 import { SpeakersSection } from './components/SpeakersSection.js';
 import { RegistrationSection } from './components/RegistrationSection.js';
 import { Footer } from './components/Footer.js';
-import { AuthDialog } from './components/AuthDialog.js';
-import { AbstractDialog } from './components/AbstractDialog.js';
+import { loadFonts } from './lib/fonts.js';
+import { initActiveNavIndicator, initMobileNav } from './lib/nav.js';
 
-import { initMobileNav, initActiveNavIndicator } from './lib/nav.js';
-import { initPostInteractionValidation } from './lib/validation.js';
-import { initPortalController } from './controllers/portalController.js';
-
-const root = document.getElementById('app');
-
-root.innerHTML = [
-  Header(),
+document.getElementById('app').innerHTML = [
+  Header({ actions: edition.headerActions }),
   '<main id="top">',
-  Hero(),
+  Hero({ actions: edition.heroActions }),
   DatesSection(),
-  TracksSection(),
+  TracksSection({ intro: edition.tracksIntro }),
   SpeakersSection(),
-  RegistrationSection(),
+  RegistrationSection({ heading: edition.registrationHeading, lead: edition.registrationLead, card: edition.registrationCard() }),
   '</main>',
-  Footer(),
-  AuthDialog(),
-  AbstractDialog(),
+  Footer({ registrationLabel: edition.registrationHeading }),
+  edition.dialogs(),
 ].join('\n');
 
-initHeroContours();
 initMobileNav();
 initActiveNavIndicator();
-initPostInteractionValidation();
-initPortalController();
+edition.start();
+loadFonts();

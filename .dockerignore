@@ -1,0 +1,17 @@
+# Patterns here start at this folder, so "data" does not match src/data.
+.git
+.env
+.env.*
+node_modules
+dist
+dist-google-forms
+dist-fullstack
+storage
+data
+assets
+original-content
+previews
+references
+tests
+*.log
+!src/data

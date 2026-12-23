@@ -1,0 +1,23 @@
+# GC27, full-stack edition. First: cp .env.example .env and fill it in. Then:
+#   docker compose up -d --build
+#   docker compose logs -f
+#   docker compose exec gc27 node scripts/admin.mjs grant person@example.org
+services:
+  gc27:
+    build: .
+    image: gc27-website
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      GC27_DATA_DIR: /data
+      # The port below is only reachable from this machine, so the one proxy in front is trusted.
+      GC27_TRUST_PROXY: "1"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - gc27-data:/data
+
+volumes:
+  gc27-data:

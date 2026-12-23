@@ -1,652 +1,330 @@
+import { importantDate } from '../data/conference.js';
+import { classifyEmailDomain, isAbstractOpen } from '../data/rules.js';
 import { ApiClient } from '../lib/api.js';
-import { countWords, el } from '../lib/dom.js';
+import { openDialog, setupDialog } from '../lib/dialogs.js';
+import { el } from '../lib/dom.js';
+import { createAbstractForm } from './abstractForm.js';
+import { renderAccount } from './accountView.js';
 
-function isHacettepeEmail(email) {
-  const normalized = String(email || '').trim().toLowerCase();
-  const at = normalized.lastIndexOf('@');
-  if (at <= 0) return false;
-  const domain = normalized.slice(at + 1);
-  return domain === 'hacettepe.edu.tr' || domain === 'ogrenci.hacettepe.edu.tr';
-}
-
-function installDialogDismissFallback(dialogs) {
-  if (!('closedBy' in HTMLDialogElement.prototype)) {
-    const outside = (e, dlg) => {
-      const r = dlg.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
-    for (const dlg of dialogs) {
-      let downOutside = false;
-      dlg.addEventListener('pointerdown', (e) => { downOutside = outside(e, dlg); });
-      dlg.addEventListener('pointerup', (e) => { if (downOutside && outside(e, dlg)) dlg.close(); });
-    }
-  }
-  for (const dlg of dialogs) {
-    dlg.addEventListener('close', () => { dlg.returnValue = ''; });
-  }
-}
+/** Which panel of the account window is visible, with its heading. */
+const PANELS = {
+  login: { panel: 'loginForm', kicker: 'Conference Portal', title: 'Sign In', focus: 'login-email' },
+  register: { panel: 'registerForm', kicker: 'Conference Portal', title: 'Create Account', focus: 'reg-name' },
+  code: { panel: 'login2faBox', kicker: 'Security check', title: 'Enter Sign-In Code', focus: 'login-2fa-code' },
+  forgot: { panel: 'forgotForm', kicker: 'Conference Portal', title: 'Reset Password', focus: 'forgot-email' },
+  reset: { panel: 'resetForm', kicker: 'Conference Portal', title: 'Choose a New Password', focus: 'reset-code' },
+  portal: { panel: 'portalPanel', kicker: 'Conference Portal', title: 'My Account' },
+};
 
 export function initPortalController() {
   const api = new ApiClient();
-  const authDlg = el('auth-dialog');
-  const absDlg = el('abstract-dialog');
-  const offlineNotice = el('authOfflineNotice');
-  if (!authDlg || !absDlg) return;
+  const dialog = el('auth-dialog');
+  setupDialog(dialog);
 
-  if (window.location.protocol === 'file:' && offlineNotice) {
-    offlineNotice.hidden = false;
+  const state = { user: null, registration: null, abstracts: [], editingRegistration: false };
+  let challenge = null; // the sign-in waiting for its 6-digit code
+  let wanted = null; // { track } when somebody asked to submit before signing in
+
+  function say(id, message = '', isError = false) {
+    el(id).textContent = message;
+    el(id).classList.toggle('form-status--err', isError);
   }
 
-  installDialogDismissFallback([authDlg, absDlg]);
+  function note(message = '') {
+    el('authContextNote').textContent = message;
+    el('authContextNote').hidden = !message;
+  }
 
-  const state = {
-    authenticated: false,
-    user: null,
-    registration: null,
-    abstracts: [],
-    afterAuthTrack: null,
-    devPreviewCode: '',
-    pending2FA: null,
+  /** In preview mode (no e-mail provider) the server returns the code and we show it. */
+  function preview(id, code) {
+    el(id).textContent = code ? `Preview mode, no email was sent. Your code is ${code}.` : '';
+    el(id).hidden = !code;
+  }
+
+  const actions = {
+    editRegistration() {
+      state.editingRegistration = true;
+      say('regFormStatus');
+      render();
+      document.querySelector('#registrationForm input[name="category"]:checked')?.focus();
+    },
+    async cancelRegistration() {
+      if (!window.confirm('Cancel your conference registration?')) return;
+      await attempt('regFormStatus', async () => {
+        applyPortal((await api.cancelRegistration()).portal);
+        say('regFormStatus', 'Your registration is cancelled.');
+      });
+    },
+    editAbstract(item) {
+      dialog.close();
+      abstractForm.open({ item, user: state.user });
+    },
+    async removeAbstract(item) {
+      const question = item.status === 'draft'
+        ? `Delete the draft "${item.title}"? This cannot be undone.`
+        : `Withdraw "${item.title}" (${item.referenceCode})? It cannot be submitted again under this reference.`;
+      if (!window.confirm(question)) return;
+      await attempt('abstractsStatus', async () => {
+        applyPortal((await api.removeAbstract(item.id)).portal);
+        say('abstractsStatus', item.status === 'draft' ? 'Draft deleted.' : `${item.referenceCode} is withdrawn.`);
+      });
+    },
   };
 
-  function setStatus(id, msg = '', isErr = false) {
-    const target = el(id);
-    if (!target) return;
-    target.textContent = msg;
-    target.classList.toggle('form-status--err', Boolean(isErr));
+  const render = () => renderAccount(state, actions);
+
+  function applyPortal(payload) {
+    state.user = payload?.authenticated ? payload.user : null;
+    state.registration = payload?.registration ?? null;
+    state.abstracts = payload?.abstracts ?? [];
+    state.editingRegistration = false;
+    if (payload?.verification) preview('verifyDevPreview', payload.verification.devPreviewCode);
+    render();
   }
 
-  function applyPortalPayload(payload) {
-    state.authenticated = Boolean(payload?.authenticated);
-    api.csrfToken = payload?.csrfToken || '';
-    state.user = payload?.user || null;
-    state.registration = payload?.registration || null;
-    state.abstracts = Array.isArray(payload?.abstracts) ? payload.abstracts : [];
-    state.pending2FA = null;
-    if (payload?.verification?.devPreviewCode) {
-      state.devPreviewCode = payload.verification.devPreviewCode;
-    } else if (!state.authenticated || state.user?.emailVerified) {
-      state.devPreviewCode = '';
+  const abstractForm = createAbstractForm({
+    api,
+    onPortal: applyPortal,
+    onSubmitted(message) {
+      openAccount('portal', message);
+      dialog.querySelector('.dlg__body').scrollTop = 0; // the message is at the top
+    },
+  });
+
+  function show(name) {
+    for (const { panel } of Object.values(PANELS)) el(panel).hidden = panel !== PANELS[name].panel;
+    const tabbed = name === 'login' || name === 'register';
+    el('authTabs').hidden = !tabbed;
+    for (const [tab, own] of [['authTabLogin', 'login'], ['authTabRegister', 'register']]) {
+      el(tab).setAttribute('aria-selected', String(own === name));
+      el(tab).tabIndex = own === name ? 0 : -1;
     }
-    renderState();
+    el('auth-dlg-kicker').textContent = PANELS[name].kicker;
+    el('auth-dlg-title').textContent = PANELS[name].title;
+    dialog.classList.toggle('dlg--narrow', name !== 'portal');
+    for (const id of ['loginStatus', 'login2faStatus', 'forgotStatus', 'resetStatus', 'registerStatus', 'verifyStatus', 'regFormStatus', 'abstractsStatus']) say(id);
+    const focus = name === 'portal' && state.user && !state.user.emailVerified ? 'verify-code' : PANELS[name].focus;
+    if (dialog.open && focus) el(focus).focus();
   }
 
-  function renderAbstractList() {
-    const container = el('portalAbstractsList');
-    container.textContent = '';
-
-    if (!state.abstracts.length) {
-      const empty = document.createElement('p');
-      empty.className = 'portal-item__empty';
-      empty.textContent = 'No abstracts submitted yet.';
-      container.appendChild(empty);
-      return;
-    }
-
-    for (const item of state.abstracts) {
-      const card = document.createElement('div');
-      card.className = 'portal-item';
-
-      const top = document.createElement('div');
-      top.className = 'portal-item__top';
-      const ref = document.createElement('span');
-      ref.className = 'portal-item__ref';
-      ref.textContent = `${item.referenceCode} · ${item.presentationFormat}`;
-      const track = document.createElement('span');
-      track.className = 'portal-item__track';
-      track.textContent = item.track;
-      top.append(ref, track);
-
-      const heading = document.createElement('h4');
-      heading.textContent = item.title;
-      const meta = document.createElement('p');
-      meta.textContent = `${item.authors} — ${item.affiliation}`;
-
-      const acts = document.createElement('div');
-      acts.className = 'portal-item__actions';
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'btn btn--ink btn--sm';
-      delBtn.textContent = 'Withdraw';
-      delBtn.addEventListener('click', () => withdrawAbstract(item.id, delBtn));
-      acts.appendChild(delBtn);
-
-      card.append(top, heading, meta, acts);
-      container.appendChild(card);
-    }
+  function openAccount(name, message = '') {
+    note(message);
+    openDialog(dialog);
+    show(state.user ? 'portal' : (name === 'register' ? 'register' : 'login'));
   }
 
-  function renderVerificationAndSecurity() {
-    const user = state.user;
-    const isHacettepe = Boolean(user?.isHacettepe);
-    const verified = Boolean(user?.emailVerified);
-
-    el('portalEmailState').textContent = verified ? 'Verified' : 'Pending verification';
-
-    const summaryRow = el('portalHacettepeRow');
-    const summaryVal = el('portalHacettepeState');
-    summaryRow.hidden = !isHacettepe;
-    if (isHacettepe) {
-      summaryVal.textContent = verified ? 'Verified Member' : 'Pending verification';
+  /** Continue to the abstract form, stopping at whatever is still missing. */
+  function openAbstract(track = '') {
+    if (!isAbstractOpen()) return openAccount('login', `Abstract submission closed on ${importantDate('abstract').dateLabel}.`);
+    wanted = null;
+    if (!state.user) {
+      wanted = { track };
+      return openAccount('login', 'Sign in or create an account to submit your abstract.');
     }
-
-    const verifyLine = el('portalVerifyLine');
-    if (verifyLine && user) {
-      const parts = [verified ? 'Email verified' : 'Email verification pending'];
-      if (isHacettepe) {
-        parts.push(verified ? 'Hacettepe member' : 'Hacettepe member (pending verification)');
-      }
-      parts.push('Email 2FA active');
-      verifyLine.textContent = parts.join(' · ');
-      verifyLine.hidden = false;
+    if (!state.user.emailVerified) {
+      wanted = { track };
+      return openAccount('portal', 'Confirm your email address to submit an abstract.');
     }
-
-    const verifyCard = el('emailVerifyCard');
-    verifyCard.hidden = verified;
-    if (!verified && user) {
-      el('verifyCardTitle').textContent = isHacettepe
-        ? 'Verify Hacettepe University Email'
-        : 'Verify Your Email Address';
-      el('verifyCardDesc').textContent = isHacettepe
-        ? 'Enter the 6-digit verification code sent to your Hacettepe email to unlock abstract submissions and verified Hacettepe Member status.'
-        : 'Enter the 6-digit verification code sent to your email address to verify your account and enable abstract submissions.';
-    }
-
-    const previewEl = el('verifyDevPreview');
-    const sendBtn = el('verifySendBtn');
-    if (state.devPreviewCode && !verified && user) {
-      previewEl.textContent = `Local preview mode — verification code for ${user.email}: ${state.devPreviewCode}`;
-      previewEl.hidden = false;
-      sendBtn.textContent = 'Resend Code';
-    } else {
-      previewEl.hidden = true;
-      sendBtn.textContent = 'Send Code';
-    }
-
-    const hacettepeOpt = el('hacettepeMemberOpt');
-    const hacettepeRadio = hacettepeOpt?.querySelector('input[type="radio"]');
-    hacettepeOpt.hidden = !(isHacettepe && verified);
-    if (hacettepeRadio) {
-      hacettepeRadio.disabled = !(isHacettepe && verified);
-      if (hacettepeOpt.hidden && hacettepeRadio.checked) hacettepeRadio.checked = false;
-    }
+    if (dialog.open) dialog.close();
+    return abstractForm.open({ track, user: state.user });
   }
 
-  function renderState() {
-    const navAccount = el('navAccountBtn');
-    const heroAuth = el('heroAuthBtn');
-    const badge = el('portalBadge');
-    const outView = el('portalLoggedOutView');
-    const inView = el('portalLoggedInView');
-
-    if (state.authenticated && state.user) {
-      const first = state.user.fullName.split(/\s+/)[0] || state.user.fullName;
-      navAccount.textContent = `Account · ${first}`;
-      navAccount.dataset.openAuth = 'portal';
-      heroAuth.textContent = 'My Account';
-      heroAuth.dataset.openAuth = 'portal';
-
-      badge.textContent = state.user.emailVerified ? 'Verified' : 'Verify email';
-      badge.classList.add('portal-badge--on');
-      outView.hidden = true;
-      inView.hidden = false;
-
-      el('portalUserName').textContent = state.user.fullName;
-      el('portalUserAffil').textContent = state.user.affiliation;
-      el('portalRegState').textContent = state.registration ? state.registration.category : 'Not selected';
-      el('portalAbsCount').textContent = String(state.abstracts.length);
-
-      el('portalDlgName').textContent = state.user.fullName;
-      el('portalDlgMeta').textContent = `${state.user.affiliation} · ${state.user.email}`;
-
-      renderVerificationAndSecurity();
-
-      if (state.registration) {
-        const radio = document.querySelector(
-          `#registrationForm input[name="category"][value="${CSS.escape(state.registration.category)}"]`,
-        );
-        if (radio) radio.checked = true;
-        el('reg-notes').value = state.registration.notes || '';
-      } else {
-        document.querySelectorAll('#registrationForm input[name="category"]').forEach((r) => {
-          r.checked = false;
-        });
-        el('reg-notes').value = '';
-      }
-
-      const authorsIn = el('abs-authors');
-      const affilIn = el('abs-affil');
-      if (!authorsIn.value) authorsIn.value = state.user.fullName;
-      if (!affilIn.value) affilIn.value = state.user.affiliation;
-
-      renderAbstractList();
-    } else {
-      navAccount.textContent = 'Sign In';
-      navAccount.dataset.openAuth = 'login';
-      heroAuth.textContent = 'Sign In / Register';
-      heroAuth.dataset.openAuth = 'register';
-
-      badge.textContent = 'Not signed in';
-      badge.classList.remove('portal-badge--on');
-      outView.hidden = false;
-      inView.hidden = true;
-
-      document.querySelectorAll('#registrationForm input[name="category"]').forEach((r) => {
-        r.checked = false;
-      });
-      el('reg-notes').value = '';
-      el('abs-authors').value = '';
-      el('abs-affil').value = '';
-    }
+  function continueSignedIn() {
+    if (wanted) openAbstract(wanted.track);
+    else show('portal');
   }
 
-  function setAuthMode(mode) {
-    const tabs = el('authTabs');
-    const loginTab = el('authTabLogin');
-    const regTab = el('authTabRegister');
-    const loginForm = el('loginForm');
-    const login2faBox = el('login2faBox');
-    const regForm = el('registerForm');
-    const portal = el('portalPanel');
-    const title = el('auth-dlg-title');
-    const kicker = el('auth-dlg-kicker');
-
-    setStatus('loginStatus');
-    setStatus('login2faStatus');
-    setStatus('registerStatus');
-    setStatus('regFormStatus');
-    setStatus('verifyStatus');
-
-    if (state.authenticated) {
-      tabs.hidden = true;
-      loginForm.hidden = true;
-      login2faBox.hidden = true;
-      regForm.hidden = true;
-      portal.hidden = false;
-      kicker.textContent = 'My Account';
-      title.textContent = 'Registration & Submissions';
-      return;
-    }
-
-    if (mode === 'login-2fa' && state.pending2FA) {
-      tabs.hidden = true;
-      loginForm.hidden = true;
-      regForm.hidden = true;
-      portal.hidden = true;
-      login2faBox.hidden = false;
-      kicker.textContent = 'Security Check';
-      title.textContent = 'Enter Sign-In Code';
-      el('login2faDesc').textContent = `Enter the 6-digit sign-in code sent to ${state.pending2FA.email}.`;
-      const previewEl = el('login2faPreview');
-      if (state.pending2FA.devPreviewCode) {
-        previewEl.textContent = `Local preview mode — 2FA code for ${state.pending2FA.email}: ${state.pending2FA.devPreviewCode}`;
-        previewEl.hidden = false;
-      } else {
-        previewEl.hidden = true;
-      }
-      setTimeout(() => {
-        el('login-2fa-code')?.focus();
-      }, 20);
-      return;
-    }
-
-    state.pending2FA = null;
-    login2faBox.hidden = true;
-    tabs.hidden = false;
-    portal.hidden = true;
-    const isReg = mode === 'register';
-    loginTab.setAttribute('aria-selected', String(!isReg));
-    regTab.setAttribute('aria-selected', String(isReg));
-    loginForm.hidden = isReg;
-    regForm.hidden = !isReg;
-    kicker.textContent = 'Conference Portal';
-    title.textContent = isReg ? 'Create Account' : 'Sign In';
-
-    setTimeout(() => {
-      el(isReg ? 'reg-name' : 'login-email')?.focus();
-    }, 20);
-  }
-
-  function openAuth(mode, contextMsg) {
-    const note = el('authContextNote');
-    if (contextMsg) {
-      note.textContent = contextMsg;
-      note.hidden = false;
-    } else {
-      note.hidden = true;
-    }
-    setAuthMode(state.authenticated ? 'portal' : (mode || 'login'));
-    if (!authDlg.open) authDlg.showModal();
-  }
-
-  function openAbstract(track) {
-    if (track) el('abs-track').value = track;
-    setStatus('abstractStatus');
-    if (!state.authenticated) {
-      state.afterAuthTrack = track || el('abs-track').value;
-      openAuth('login', 'Sign in or create a conference account to submit your abstract.');
-      return;
-    }
-    if (!state.user?.emailVerified) {
-      state.afterAuthTrack = track || el('abs-track').value;
-      openAuth('portal', 'Verify your email with the 6-digit code below before submitting an abstract.');
-      setTimeout(() => el('verify-code')?.focus(), 20);
-      return;
-    }
-    if (authDlg.open) authDlg.close();
-    if (!absDlg.open) absDlg.showModal();
-  }
-
-  async function withdrawAbstract(id, btn) {
-    btn.disabled = true;
+  async function attempt(statusId, work) {
     try {
-      const res = await api.withdrawAbstract(id);
-      applyPortalPayload(res.portal);
-    } catch {
-      btn.disabled = false;
-    }
-  }
-
-  // Hacettepe email detection + affiliation auto-fill in signup
-  let affilManuallyEdited = false;
-  let affilAutoFilled = false;
-  const regEmail = el('reg-email');
-  const regAffil = el('reg-affiliation');
-  const regHacettepeHint = el('regHacettepeHint');
-
-  regAffil.addEventListener('input', () => {
-    affilAutoFilled = false;
-    affilManuallyEdited = regAffil.value.trim().length > 0;
-  });
-
-  regEmail.addEventListener('input', () => {
-    const hacettepe = isHacettepeEmail(regEmail.value);
-    if (hacettepe) {
-      const domain = regEmail.value.trim().toLowerCase().split('@')[1];
-      regHacettepeHint.textContent = `Hacettepe University email detected (@${domain}) — institutional verification enabled.`;
-      regHacettepeHint.hidden = false;
-      if (!affilManuallyEdited && !regAffil.value.trim()) {
-        regAffil.value = 'Hacettepe University';
-        affilAutoFilled = true;
-      }
-    } else {
-      regHacettepeHint.hidden = true;
-      if (affilAutoFilled && regAffil.value === 'Hacettepe University') {
-        regAffil.value = '';
-        affilAutoFilled = false;
-      }
-    }
-  });
-
-  // Show/hide password toggles
-  document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const input = el(btn.dataset.togglePw);
-      if (!input) return;
-      const showing = input.type === 'text';
-      input.type = showing ? 'password' : 'text';
-      btn.setAttribute('aria-pressed', String(!showing));
-      btn.textContent = showing ? 'Show' : 'Hide';
-    });
-  });
-
-  document.querySelectorAll('[data-open-auth]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.afterAuthTrack = null;
-      openAuth(btn.dataset.openAuth);
-    });
-  });
-
-  document.querySelectorAll('[data-open-abstract]').forEach((btn) => {
-    btn.addEventListener('click', () => openAbstract(btn.dataset.track || null));
-  });
-
-  el('authTabLogin').addEventListener('click', () => setAuthMode('login'));
-  el('authTabRegister').addEventListener('click', () => setAuthMode('register'));
-
-  function handleSignedInNavigation() {
-    if (state.user && !state.user.emailVerified) {
-      setAuthMode('portal');
-      if (state.afterAuthTrack) {
-        const note = el('authContextNote');
-        note.textContent = 'Enter the 6-digit verification code sent to your email to continue to abstract submission.';
-        note.hidden = false;
-      }
-      setTimeout(() => el('verify-code')?.focus(), 20);
-      return;
-    }
-
-    if (state.afterAuthTrack) {
-      const pending = state.afterAuthTrack;
-      state.afterAuthTrack = null;
-      openAbstract(pending);
-      return;
-    }
-
-    setAuthMode('portal');
-  }
-
-  el('loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!e.currentTarget.reportValidity()) return;
-    const btn = el('loginSubmitBtn');
-    btn.disabled = true;
-    setStatus('loginStatus', 'Signing in...');
-    try {
-      const payload = await api.login({
-        email: el('login-email').value,
-        password: el('login-password').value,
-      });
-      el('login-password').value = '';
-      if (payload?.requires2FA) {
-        state.pending2FA = {
-          challengeToken: payload.challengeToken,
-          email: payload.email,
-          devPreviewCode: payload.devPreviewCode || '',
-        };
-        setAuthMode('login-2fa');
+      await work();
+    } catch (err) {
+      if (err.status === 401 && state.user) {
+        // The session ended elsewhere (expired, or signed out in another tab).
+        applyPortal(null);
+        openAccount('login', 'Your session has ended. Please sign in again.');
         return;
       }
-      applyPortalPayload(payload);
-      handleSignedInNavigation();
-    } catch (err) {
-      setStatus('loginStatus', err.message, true);
-    } finally {
-      btn.disabled = false;
+      say(statusId, err.message, true);
     }
-  });
-
-  el('login2faBackBtn').addEventListener('click', () => {
-    el('login-2fa-code').value = '';
-    setAuthMode('login');
-  });
-
-  el('login2faForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!state.pending2FA || !e.currentTarget.reportValidity()) return;
-    const btn = el('login2faSubmitBtn');
-    const codeInput = el('login-2fa-code');
-    btn.disabled = true;
-    setStatus('login2faStatus', 'Verifying code...');
-    try {
-      const payload = await api.verifyLogin2FA({
-        challengeToken: state.pending2FA.challengeToken,
-        code: codeInput.value,
-      });
-      codeInput.value = '';
-      applyPortalPayload(payload);
-      handleSignedInNavigation();
-    } catch (err) {
-      setStatus('login2faStatus', err.message, true);
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  el('registerForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!e.currentTarget.reportValidity()) return;
-    const btn = el('registerSubmitBtn');
-    btn.disabled = true;
-    setStatus('registerStatus', 'Creating account...');
-    try {
-      const payload = await api.register({
-        fullName: el('reg-name').value,
-        affiliation: el('reg-affiliation').value,
-        email: el('reg-email').value,
-        password: el('reg-password').value,
-      });
-      applyPortalPayload(payload);
-      el('reg-password').value = '';
-      handleSignedInNavigation();
-    } catch (err) {
-      setStatus('registerStatus', err.message, true);
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  el('verifySendBtn').addEventListener('click', async () => {
-    const btn = el('verifySendBtn');
-    btn.disabled = true;
-    setStatus('verifyStatus', 'Sending verification code...');
-    try {
-      const res = await api.sendVerificationCode();
-      state.devPreviewCode = res.devPreviewCode || '';
-      renderVerificationAndSecurity();
-      setStatus(
-        'verifyStatus',
-        res.devPreviewCode
-          ? `Verification code generated for ${res.email}.`
-          : `Verification code sent to ${res.email}.`,
-      );
-    } catch (err) {
-      setStatus('verifyStatus', err.message, true);
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  el('verifyForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!e.currentTarget.reportValidity()) return;
-    const btn = el('verifyConfirmBtn');
-    const codeInput = el('verify-code');
-    btn.disabled = true;
-    setStatus('verifyStatus', 'Verifying code...');
-    try {
-      const res = await api.confirmVerificationCode(codeInput.value);
-      codeInput.value = '';
-      applyPortalPayload(res.portal);
-      setStatus('verifyStatus', '');
-      const note = el('authContextNote');
-      if (note) note.hidden = true;
-      if (state.afterAuthTrack) {
-        const pending = state.afterAuthTrack;
-        state.afterAuthTrack = null;
-        openAbstract(pending);
-      } else {
-        setStatus(
-          'regFormStatus',
-          res.portal?.user?.isHacettepe
-            ? 'Email verified. Hacettepe University Member status unlocked.'
-            : 'Email verified. You can now submit abstracts.',
-        );
-      }
-    } catch (err) {
-      setStatus('verifyStatus', err.message, true);
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  async function doSignOut() {
-    try {
-      await api.logout();
-    } catch {}
-    const note = el('authContextNote');
-    if (note) note.hidden = true;
-    el('login-2fa-code').value = '';
-    el('verify-code').value = '';
-    applyPortalPayload({ authenticated: false });
-    if (authDlg.open) setAuthMode('login');
   }
 
-  el('portalSignOutBtn').addEventListener('click', doSignOut);
-  el('cardSignOutBtn').addEventListener('click', doSignOut);
+  function onSubmit(formId, statusId, busy, work) {
+    el(formId).addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = event.submitter;
+      if (button) button.disabled = true;
+      say(statusId, busy);
+      await attempt(statusId, work);
+      if (button) button.disabled = false;
+    });
+  }
 
-  el('registrationForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const checked = document.querySelector('#registrationForm input[name="category"]:checked');
-    if (!checked) {
-      setStatus('regFormStatus', 'Please select a category.', true);
+  onSubmit('loginForm', 'loginStatus', 'Signing in...', async () => {
+    const reply = await api.login({ email: el('login-email').value, password: el('login-password').value });
+    el('login-password').value = '';
+    challenge = reply.challengeToken;
+    el('login2faDesc').textContent = `Enter the 6-digit code sent to ${reply.email}.`;
+    preview('login2faPreview', reply.devPreviewCode);
+    show('code');
+  });
+
+  onSubmit('login2faForm', 'login2faStatus', 'Checking the code...', async () => {
+    const payload = await api.verifyLogin({ challengeToken: challenge, code: el('login-2fa-code').value });
+    challenge = null;
+    el('login2faForm').reset();
+    applyPortal(payload);
+    continueSignedIn();
+  });
+
+  onSubmit('registerForm', 'registerStatus', 'Creating your account...', async () => {
+    const payload = await api.register({
+      fullName: el('reg-name').value,
+      affiliation: el('reg-affiliation').value,
+      email: el('reg-email').value,
+      password: el('reg-password').value,
+    });
+    el('registerForm').reset();
+    el('regHacettepeHint').textContent = '';
+    applyPortal(payload);
+    continueSignedIn();
+    if (!payload.verification.sent) say('verifyStatus', 'Your account is ready, but the email could not be sent. Try "Send a new code".', true);
+  });
+
+  onSubmit('forgotForm', 'forgotStatus', 'Sending...', async () => {
+    const reply = await api.forgotPassword({ email: el('forgot-email').value });
+    show('reset');
+    preview('resetPreview', reply.devPreviewCode);
+    say('resetStatus', reply.message);
+  });
+
+  onSubmit('resetForm', 'resetStatus', 'Saving...', async () => {
+    await api.resetPassword({
+      email: el('forgot-email').value, code: el('reset-code').value, password: el('reset-password').value,
+    });
+    el('login-email').value = el('forgot-email').value;
+    el('resetForm').reset();
+    preview('resetPreview');
+    note();
+    show('login');
+    say('loginStatus', 'Your password has been changed. Please sign in.');
+    el('login-password').focus();
+  });
+
+  onSubmit('verifyForm', 'verifyStatus', 'Checking the code...', async () => {
+    const { portal } = await api.confirmEmail(el('verify-code').value);
+    el('verifyForm').reset();
+    preview('verifyDevPreview');
+    note();
+    applyPortal(portal);
+    if (wanted) {
+      openAbstract(wanted.track);
       return;
     }
-    const btn = el('saveRegBtn');
-    btn.disabled = true;
-    setStatus('regFormStatus', 'Saving...');
-    try {
-      const res = await api.saveRegistration({
-        category: checked.value,
-        notes: el('reg-notes').value,
-      });
-      applyPortalPayload(res.portal);
-      setStatus('regFormStatus', 'Registration details saved.');
-    } catch (err) {
-      setStatus('regFormStatus', err.message, true);
-    } finally {
-      btn.disabled = false;
+    show('portal');
+    say('regFormStatus', 'Your email address is confirmed. You can now register and submit abstracts.');
+  });
+
+  el('verifySendBtn').addEventListener('click', () => attempt('verifyStatus', async () => {
+    say('verifyStatus', 'Sending...');
+    const reply = await api.sendVerificationCode();
+    preview('verifyDevPreview', reply.devPreviewCode);
+    say('verifyStatus', reply.devPreviewCode ? 'A new code is shown above.' : `A new code was sent to ${state.user.email}.`);
+  }));
+
+  onSubmit('registrationForm', 'regFormStatus', 'Saving...', async () => {
+    const before = state.registration;
+    const { portal } = await api.saveRegistration({
+      category: document.querySelector('#registrationForm input[name="category"]:checked')?.value,
+      affiliation: el('rf-affiliation').value,
+      dietary: el('rf-dietary').value,
+      notes: el('rf-notes').value,
+    });
+    applyPortal(portal);
+    say('regFormStatus', before && before.status !== 'cancelled'
+      ? 'Changes saved.'
+      : `You are registered. Your reference is ${portal.registration.referenceCode}.`);
+    el('editRegBtn')?.focus();
+  });
+  el('cancelRegEditBtn').addEventListener('click', () => {
+    state.editingRegistration = false;
+    render();
+    say('regFormStatus');
+    el('editRegBtn')?.focus();
+  });
+
+  async function signOut() {
+    await api.logout().catch(() => {});
+    applyPortal(null);
+    abstractForm.clear();
+    for (const id of ['registrationForm', 'verifyForm', 'loginForm']) el(id).reset();
+    preview('verifyDevPreview');
+    wanted = null;
+    note();
+    if (dialog.open) show('login');
+  }
+  el('portalSignOutBtn').addEventListener('click', signOut);
+  el('cardSignOutBtn').addEventListener('click', async () => {
+    await signOut();
+    document.querySelector('#portalLoggedOutView button').focus();
+  });
+
+  // Tabs: click, or arrow keys as in the ARIA tabs pattern.
+  const tabs = { authTabLogin: 'login', authTabRegister: 'register' };
+  for (const [id, name] of Object.entries(tabs)) el(id).addEventListener('click', () => show(name));
+  el('authTabs').addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.target.id === 'authTabLogin' ? 'authTabRegister' : 'authTabLogin';
+    show(tabs[next]);
+    el(next).focus();
+  });
+
+  el('forgotBtn').addEventListener('click', () => {
+    el('forgot-email').value = el('login-email').value;
+    note();
+    show('forgot');
+  });
+  el('login2faBackBtn').addEventListener('click', () => {
+    challenge = null;
+    el('login2faForm').reset();
+    show('login');
+  });
+  document.querySelectorAll('[data-back-to-login]').forEach((button) => button.addEventListener('click', () => show('login')));
+
+  document.querySelectorAll('[data-open-auth]').forEach((button) => button.addEventListener('click', () => {
+    wanted = null;
+    openAccount(button.dataset.openAuth);
+  }));
+  document.querySelectorAll('[data-open-abstract]').forEach((button) => button.addEventListener('click', () => openAbstract()));
+  document.querySelectorAll('[data-submit-track]').forEach((button) => button.addEventListener('click', () => openAbstract(button.dataset.submitTrack)));
+
+  document.querySelectorAll('[data-toggle-pw]').forEach((button) => button.addEventListener('click', () => {
+    const input = el(button.dataset.togglePw);
+    const reveal = input.type === 'password';
+    input.type = reveal ? 'text' : 'password';
+    button.setAttribute('aria-pressed', String(reveal));
+    button.textContent = reveal ? 'Hide' : 'Show';
+  }));
+
+  // Recognise Hacettepe addresses and offer the affiliation, without overwriting typed text.
+  el('reg-email').addEventListener('input', () => {
+    const { isHacettepe } = classifyEmailDomain(el('reg-email').value);
+    const affiliation = el('reg-affiliation');
+    el('regHacettepeHint').textContent = isHacettepe ? 'Hacettepe University address: you can register as a university member.' : '';
+    if (isHacettepe && !affiliation.value) {
+      affiliation.value = 'Hacettepe University';
+      affiliation.dataset.suggested = 'true';
+    } else if (!isHacettepe && affiliation.dataset.suggested) {
+      affiliation.value = '';
+      delete affiliation.dataset.suggested;
     }
   });
+  el('reg-affiliation').addEventListener('input', () => { delete el('reg-affiliation').dataset.suggested; });
 
-  const bodyInput = el('abs-body');
-  const countEl = el('abs-word-count');
-  bodyInput.addEventListener('input', () => {
-    const words = countWords(bodyInput.value);
-    countEl.textContent = `${words} / 300 words`;
-    countEl.classList.toggle('is-over', words > 300);
-    bodyInput.setCustomValidity('');
-  });
-
-  el('abstractForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const words = countWords(bodyInput.value);
-    if (words < 10 || words > 300) {
-      bodyInput.setCustomValidity('Abstract text must be between 10 and 300 words.');
-      bodyInput.reportValidity();
-      return;
-    }
-    if (!e.currentTarget.reportValidity()) return;
-
-    const fmt = document.querySelector('#abstractForm input[name="presentationFormat"]:checked');
-    const btn = el('submitAbstractBtn');
-    btn.disabled = true;
-    setStatus('abstractStatus', 'Submitting abstract...');
-    try {
-      const res = await api.submitAbstract({
-        track: el('abs-track').value,
-        presentationFormat: fmt ? fmt.value : 'Oral Presentation',
-        title: el('abs-title').value,
-        authors: el('abs-authors').value,
-        affiliation: el('abs-affil').value,
-        keywords: el('abs-keywords').value,
-        body: bodyInput.value,
-      });
-      applyPortalPayload(res.portal);
-      setStatus('abstractStatus', `Submitted (${res.referenceCode}). View all submissions in your Account Portal.`);
-      el('abs-title').value = '';
-      el('abs-keywords').value = '';
-      bodyInput.value = '';
-      countEl.textContent = '0 / 300 words';
-      countEl.classList.remove('is-over');
-    } catch (err) {
-      setStatus('abstractStatus', err.message, true);
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  api.getSession().then((session) => {
-    if (session) applyPortalPayload(session);
-  });
+  abstractForm.clear();
+  render();
+  api.session().then((session) => {
+    applyPortal(session);
+    if (window.location.hash === '#account') openAccount('login'); // link from the organizer panel
+  }).catch(() => {}); // signed-out view stays; the first action reports the problem
 }

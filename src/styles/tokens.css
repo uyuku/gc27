@@ -1,5 +1,6 @@
 :root {
-  --red: #EC1C24;
+  --red: #EC1C24; /* Hacettepe red: rules, markers */
+  --red-button: #E81A22; /* white text on #EC1C24 is 4.41:1; this is the closest red above 4.5:1 */
   --red-dark: #C81017;
   --white: #FFFFFF;
   --mist: #F4F7F5;
